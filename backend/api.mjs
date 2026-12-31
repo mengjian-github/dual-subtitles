@@ -8,8 +8,9 @@ import {
   planPayload,
   handleStatus,
 } from "./core.mjs";
-import { handleCheckout, handleReturn, handleWebhook, handlePortal } from "./pay.mjs";
-import { handleCloudTranslate, authFallback } from "./translate.mjs";
+import { handleCheckout, handleReturn, handleWebhook, handlePortal, fulfillStripeEvent } from "./pay.mjs";
+import { handleCloudTranslate } from "./translate.mjs";
+import { handleAuthFallback } from "./auth.mjs";
 
 export async function handleSiteApi(request, env, ctx) {
   const url = new URL(request.url);
@@ -18,14 +19,14 @@ export async function handleSiteApi(request, env, ctx) {
   try {
     // Platform kit: sign-in bridge first, then payment relay when bound.
     if (typeof handleShipsiteAuth === "function" && path.startsWith("/api/auth")) {
-      const authRes = await handleShipsiteAuth(request, env, {});
+      const authRes = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID || "" });
       if (authRes) return authRes;
-      return authFallback(request, env);
+      return await handleAuthFallback(request, env);
     }
     if (typeof handleShipsiteRelay === "function" && path.startsWith("/api/pay/relay")) {
       const relayRes = await handleShipsiteRelay(request, env, {
         projectId: env.SHIPSITE_PROJECT_ID || "",
-        fulfill: async () => {},
+        fulfill: (event, e) => fulfillStripeEvent(event, e),
       });
       if (relayRes) return relayRes;
     }

@@ -46,27 +46,42 @@ export type RichSection = {
   table?: { columns?: string[]; rows?: string[][] } | null;
 };
 
-export function renderSectionItems(items?: RichItem[]): React.ReactNode {
-  if (!items || !items.length) return null;
+type MaybeItem = string | RichItem;
+
+export function renderSectionItems(items?: MaybeItem[]): React.ReactNode {
+  if (!Array.isArray(items) || !items.length) return null;
   return (
     <ul>
-      {items.map((item, i) => (
-        <li key={i}>
-          {item.title ? <strong>{item.title}: </strong> : null}
-          {item.body ? renderRich(item.body) : null}
-        </li>
-      ))}
+      {items.map((item, i) => {
+        if (typeof item === "string") {
+          return <li key={i}>{renderRich(item)}</li>;
+        }
+        return (
+          <li key={i}>
+            {item?.title ? <strong>{item.title}: </strong> : null}
+            {item?.body ? renderRich(String(item.body)) : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-export function renderSteps(steps?: string[]): React.ReactNode {
-  if (!steps || !steps.length) return null;
+export function renderSteps(steps?: MaybeItem[]): React.ReactNode {
+  if (!Array.isArray(steps) || !steps.length) return null;
   return (
     <ol>
-      {steps.map((step, i) => (
-        <li key={i}>{renderRich(step)}</li>
-      ))}
+      {steps.map((step, i) => {
+        if (typeof step === "string") {
+          return <li key={i}>{renderRich(step)}</li>;
+        }
+        return (
+          <li key={i}>
+            {step?.title ? <strong>{step.title}: </strong> : null}
+            {step?.body ? renderRich(String(step.body)) : null}
+          </li>
+        );
+      })}
     </ol>
   );
 }

@@ -22,6 +22,15 @@ function srtFrom(entries) {
     .join("\n\n") + "\n";
 }
 
+function firstDialogueLine(pathname) {
+  const raw = fs.readFileSync(pathname, "utf8").replace(/\r/g, "");
+  const lines = raw
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !/^\d+$/.test(l) && !/-->/.test(l));
+  return lines[0] || "";
+}
+
 function makeFixture(dir, name, entries) {
   const p = path.join(dir, name);
   fs.writeFileSync(p, srtFrom(entries), "utf8");
@@ -67,6 +76,7 @@ function timedCues(n, lang) {
 let originalFile = makeFixture(tmp, "evening.en.srt", timedCues(40, "en"));
 let translationFile = makeFixture(tmp, "evening.fr.srt", timedCues(40, "fr"));
 let videoFile = null;
+const usedFixtures = [];
 
 // Use the platform's real fixtures when provided.
 try {
@@ -79,8 +89,10 @@ try {
       if (!f) continue;
       const p = path.join(process.cwd(), manifest.dir || "", f.file);
       if (!fs.existsSync(p)) continue;
-      if (a.input === "translation" || a.input === "original") translationFile = p;
+      if (a.input === "original") originalFile = p;
+      if (a.input === "translation") translationFile = p;
       if (a.input === "video") videoFile = p;
+      usedFixtures.push(a.fixture);
     }
   }
 } catch (e) {
@@ -92,6 +104,7 @@ fs.mkdirSync(downloadDir, { recursive: true });
 
 const controls = [];
 const downloads = [];
+const realInput = [];
 const overflow = [];
 const consoleErrors = [];
 const failedRequests = [];
@@ -167,7 +180,7 @@ async function runTool(page, tag, phone) {
   const cueCount = await page.locator('[data-tool-output] .ds-cues li').count();
   check(`${tag} cues`, cueCount > 0, `${cueCount} cue rows`);
 
-  return { resultText };
+  return { resultText, cueCount };
 }
 
 async function downloadCheck(page, selector, name, expectHead) {
@@ -193,7 +206,33 @@ async function main() {
     const page = await ctx.newPage();
     attach(page, "desktop");
 
-    await runTool(page, "desktop", false);
+    const realT0 = Date.now();
+    const ctrlBefore = controls.length;
+    let realRun = null;
+    let realErr = "";
+    try {
+      realRun = await runTool(page, "desktop", false);
+    } catch (e) {
+      realErr = String(e && e.message ? e.message : e).slice(0, 200);
+      throw e;
+    } finally {
+      const seconds = Math.round((Date.now() - realT0) / 100) / 10;
+      const runControls = controls.slice(ctrlBefore);
+      const runOk = Boolean(realRun) && !realErr && runControls.every((c) => c.ok);
+      const firstFail = runControls.find((c) => !c.ok);
+      realInput.push({
+        tool: "merge-dual-subtitles",
+        fixtures: usedFixtures.slice(),
+        ok: runOk,
+        finished: Boolean(realRun),
+        seconds,
+        detail: realErr
+          ? realErr
+          : firstFail
+            ? `${firstFail.name}: ${firstFail.detail}`
+            : `merged result shown, ${realRun.cueCount} cue rows`,
+      });
+    }
 
     // downloads
     await downloadCheck(page, '[data-export="srt"]', "srt", "1\n");
@@ -208,11 +247,17 @@ async function main() {
     const files = fs.readdirSync(downloadDir).filter((f) => f.includes(".srt") && f.includes(BROWSER));
     if (files.length) {
       const text = fs.readFileSync(path.join(downloadDir, files[0]), "utf8");
+      const firstOriginal = firstDialogueLine(originalFile);
+      const firstTranslation = firstDialogueLine(translationFile);
       const hasBoth =
-        text.includes("Good evening") &&
-        text.includes("Bonsoir") &&
+        text.includes(firstOriginal) &&
+        text.includes(firstTranslation) &&
         /\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}/.test(text);
-      check("merged content", hasBoth, `${text.split("\n").length} lines`);
+      check(
+        "merged content",
+        hasBoth,
+        `${text.split("\n").length} lines, first text "${firstOriginal.slice(0, 24)}" + "${firstTranslation.slice(0, 24)}"`
+      );
     } else {
       check("merged content", false, "no srt file written");
     }
@@ -359,6 +404,7 @@ const payload = {
   browser: BROWSER,
   controls: controls.map((c) => ({ name: c.name, ok: c.ok, detail: c.detail })),
   downloads,
+  realInput,
   overflow,
   consoleErrors,
   failedRequests,

@@ -32,7 +32,7 @@ export function HomePage({ route, content, config }: NativePageProps) {
           <h1 id="home-title" className="ds-tool-title">
             {h1}
           </h1>
-          <div id="tool" className="ds-tool-slot">
+          <div className="ds-tool-slot">
             <MergeTool strings={strings} />
           </div>
           {c.heroText ? (

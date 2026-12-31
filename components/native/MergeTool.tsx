@@ -465,7 +465,7 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
       className="ss-tool ds-bench"
       id="tool"
       data-capability="merge-dual-subtitles"
-      data-operation=""
+      data-operation="merge"
       data-state={state}
       data-error={state === "error" ? errorCode : undefined}
       aria-label={t("toolLabel")}

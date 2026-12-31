@@ -23,6 +23,7 @@ type PaidPlan = {
   monthlyOffer: string;
   yearlyOffer: string;
   features: string[];
+  smallPrint: string;
   featured?: boolean;
 };
 
@@ -48,11 +49,11 @@ const PAID_PLANS: PaidPlan[] = [
     monthlyOffer: "pro-intro",
     yearlyOffer: "pro-annual",
     features: [
-      "80 cloud-translated subtitle files a month",
-      "Up to 300 cues per file",
+      "Translates your subtitles with a stronger cloud model — no waiting on your own device",
+      "A cleaner result than translating on your device",
       "ASS export and batch processing",
-      "Same editor, preview and export as Free",
     ],
+    smallPrint: "80 cloud-translated subtitle files a month · up to 300 cues per file · billed monthly or yearly",
     featured: true,
   },
   {
@@ -68,11 +69,11 @@ const PAID_PLANS: PaidPlan[] = [
     monthlyOffer: "studio",
     yearlyOffer: "studio-annual",
     features: [
-      "250 cloud-translated subtitle files a month",
-      "Up to 300 cues per file",
-      "ASS export and batch processing",
-      "For a channel, course or season",
+      "For a channel, course or season — a bigger monthly batch",
+      "The same stronger cloud model and ASS export as Pro",
+      "Every file in one batch, without picking them off one by one",
     ],
+    smallPrint: "250 cloud-translated subtitle files a month · 300 cues per file · billed monthly or yearly",
   },
 ];
 
@@ -171,6 +172,7 @@ export function PricingPage({ route, content, config }: NativePageProps) {
                   </li>
                 ))}
               </ul>
+              <p className="ds-plan-small">{plan.smallPrint}</p>
               <div className="ds-plan-cta">
                 <a
                   className="ss-primary"

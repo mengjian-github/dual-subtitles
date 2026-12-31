@@ -212,6 +212,7 @@ function DropZone({ field, title, hint, accept, file, chooseLabel, replaceLabel,
         type="file"
         name={field}
         data-field={field}
+        data-tool-input={field}
         accept={accept}
         aria-labelledby={`${inputId}-label`}
         onChange={(event) => {
@@ -329,15 +330,21 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
   }, []);
 
   const useSample = () => {
-    setOriginal({ name: "evening-screening.en.srt", text: SAMPLE_ORIGINAL, cues: parseSubtitles(SAMPLE_ORIGINAL) });
-    setTranslation({ name: "evening-screening.fr.srt", text: SAMPLE_TRANSLATION, cues: parseSubtitles(SAMPLE_TRANSLATION) });
-    setResult(null);
-    setState("idle");
+    const originalSample = { name: "evening-screening.en.srt", text: SAMPLE_ORIGINAL, cues: parseSubtitles(SAMPLE_ORIGINAL) };
+    const translationSample = { name: "evening-screening.fr.srt", text: SAMPLE_TRANSLATION, cues: parseSubtitles(SAMPLE_TRANSLATION) };
+    setOriginal(originalSample);
+    setTranslation(translationSample);
     setErrorCode("");
     setSample(true);
-    setStatus(t("sampleNotice"));
     stopPlayback();
     setCurrentTime(0);
+    const offsetValue = Number(offset);
+    const offsetSec = Number.isFinite(offsetValue) ? offsetValue : 0;
+    const merged = mergeCues(originalSample.cues, translationSample.cues, offsetSec);
+    const text = formatSubtitles(merged, format, order);
+    setResult({ cues: merged, text, format, base: baseName(originalSample.name || "subtitles") });
+    setState("success");
+    setStatus(t("sampleNotice"));
   };
 
   const startOver = () => {
@@ -470,6 +477,12 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
       data-error={state === "error" ? errorCode : undefined}
       aria-label={t("toolLabel")}
     >
+      <div className="ds-sample-row">
+        <button type="button" className="ds-link" onClick={useSample} data-shipsite-sample>
+          {t("trySample")}
+        </button>
+      </div>
+
       <div className="ds-inputs">
         <DropZone
           field="original"
@@ -513,9 +526,6 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
           onClick={runMerge}
         >
           {state === "working" ? t("working") : ready ? t("startMerge") : t("startEmpty")}
-        </button>
-        <button type="button" className="ds-link" onClick={useSample} data-shipsite-sample>
-          {t("trySample")}
         </button>
         {result || original || translation ? (
           <button type="button" className="ds-link" onClick={startOver} data-tool-action="reset">
@@ -723,6 +733,7 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
               ref={videoInputRef}
               id="ds-video"
               name="video"
+              data-tool-input="video"
               type="file"
               accept="video/mp4,video/webm,video/ogg"
               onChange={(event) => {

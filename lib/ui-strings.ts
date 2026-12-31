@@ -111,7 +111,7 @@ const EN: UiStrings = {
   navLabel: "Main",
   builtWithShipsite: "Built with ShipSite",
   legalLabel: "Legal",
-  backToTool: "Back to Dual Subtitles",
+  backToTool: "Merge subtitles — open the tool",
 };
 
 export function uiStringsFor(language: string): UiStrings {

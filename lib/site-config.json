@@ -6,725 +6,316 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Dual Subtitles – Merge or Translate, Preview on Your Own Video",
-    "description": "Drop a local video and one or two SRT/VTT files, see two subtitle lines in sync, fix timing and wording, then export a bilingual SRT or VTT. Single files are free.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Dual Subtitles",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "e3b27beed866e10f1f7918a6419b03e439bebbb4edf18e3c1371790a3f6ba773",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:de6f1f0926d0e514c3c0b97d6061cf3cb82934f3bafceebc946a1c222652612c",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-31"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Dual Subtitles pricing – Free, Pro and Studio plans",
-    "description": "Free dual subtitles in your browser. Pro and Studio add cloud-translated subtitle files with a stronger model, up to 300 cues each. See prices and quotas.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "fa966e0acf9a92a9e65a67f4b0ad60e2fe033beead14242c65384cca42e7c9ef",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:0bb0b9dd6d6cb7b491f80c847a24b7e0603ba46af5d9f54ad67ba40717ec8b57",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-31"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact Dual Subtitles – support, bugs and billing",
-    "description": "Write to Dual Subtitles about a wrong result, a missing feature, a paid plan or a privacy request. Send your input and expected result and we can act on it.",
-    "index": true,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "2871e6b34d8b08baea98268948af79dc578b1366683b3287d1f4ddf079b58c98",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:e2c8428b00b4e528dd08ffc2e03bf72f91b42f4bcbdb9b96e5969723f324c623",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-31"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Privacy Policy – Dual Subtitles",
-    "description": "How Dual Subtitles handles your subtitle files: the merge runs in your browser, cloud translation sends your file to our server, and we keep only what billing needs.",
-    "index": true,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "2c00225e879c65226979ddfdf1cc7bd981ae45c1cb5d347f07ff4a47c081f28b",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:bff71bdf0b5ca137f173ac838a9adc643ab227e7ed9741189ba0e39d3f79aec0",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-31"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms of Use – Dual Subtitles",
-    "description": "The rules for using Dual Subtitles: what the tool does, what you may use it for, what the paid plans cover, and where our liability ends.",
-    "index": true,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "67c6e803bbe602f026f0cc5c0f97f3ed8c896409503a185a0d363476cc951fc3",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:a74eb0627399f87f41dad7103c4e9b0143dbece5c1a3c9ff4a6a73f76fbfb2ac",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-31"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "Cookie policy – Dual Subtitles",
-    "description": "Dual Subtitles uses a small number of first-party cookies and browser storage to keep the tool working and remember your display settings. No ad trackers.",
-    "index": true,
-    "canonical": "/cookies/",
-    "navLabel": "Cookie policy – Dual Subtitles",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookies/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "2c8c332d80ad5213b0acaf82ffea88e8eedb4acdaecfd388d4203ec7a20ed798",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:937024174d7001f110c3aeb73888d7b3a5a4409166fdfdfe4bd8613859a70360",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-31"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Refund policy – Dual Subtitles",
-    "description": "How refunds work for Dual Subtitles paid plans: write through the contact form, cancel any time, and a refund goes back to the card you paid with.",
-    "index": true,
-    "canonical": "/refund/",
-    "navLabel": "Refund policy – Dual Subtitles",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "5cf0888b9a3737335c3b9e3798e0935e3c180da5b37db4c5326588a23a4e3a52",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:73c21684249d52e31eff520b5cb925d66ae15dc36366141b0b37c06f92f45747",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-31"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Dual Subtitles – Merge or Translate, Preview on Your Own Video",
+      "description": "Drop a local video and one or two SRT/VTT files, see two subtitle lines in sync, fix timing and wording, then export a bilingual SRT or VTT. Single files are free.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Dual Subtitles",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "e3b27beed866e10f1f7918a6419b03e439bebbb4edf18e3c1371790a3f6ba773",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:de6f1f0926d0e514c3c0b97d6061cf3cb82934f3bafceebc946a1c222652612c",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-31"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Dual Subtitles pricing – Free, Pro and Studio plans",
+      "description": "Free dual subtitles in your browser. Pro and Studio add cloud-translated subtitle files with a stronger model, up to 300 cues each. See prices and quotas.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "fa966e0acf9a92a9e65a67f4b0ad60e2fe033beead14242c65384cca42e7c9ef",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:0bb0b9dd6d6cb7b491f80c847a24b7e0603ba46af5d9f54ad67ba40717ec8b57",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-31"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact Dual Subtitles – support, bugs and billing",
+      "description": "Write to Dual Subtitles about a wrong result, a missing feature, a paid plan or a privacy request. Send your input and expected result and we can act on it.",
+      "index": true,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "2871e6b34d8b08baea98268948af79dc578b1366683b3287d1f4ddf079b58c98",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:e2c8428b00b4e528dd08ffc2e03bf72f91b42f4bcbdb9b96e5969723f324c623",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-31"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy Policy – Dual Subtitles",
+      "description": "How Dual Subtitles handles your subtitle files: the merge runs in your browser, cloud translation sends your file to our server, and we keep only what billing needs.",
+      "index": true,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "2c00225e879c65226979ddfdf1cc7bd981ae45c1cb5d347f07ff4a47c081f28b",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:bff71bdf0b5ca137f173ac838a9adc643ab227e7ed9741189ba0e39d3f79aec0",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-31"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Use – Dual Subtitles",
+      "description": "The rules for using Dual Subtitles: what the tool does, what you may use it for, what the paid plans cover, and where our liability ends.",
+      "index": true,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "67c6e803bbe602f026f0cc5c0f97f3ed8c896409503a185a0d363476cc951fc3",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:a74eb0627399f87f41dad7103c4e9b0143dbece5c1a3c9ff4a6a73f76fbfb2ac",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-31"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookie policy – Dual Subtitles",
+      "description": "Dual Subtitles uses a small number of first-party cookies and browser storage to keep the tool working and remember your display settings. No ad trackers.",
+      "index": true,
+      "canonical": "/cookies/",
+      "navLabel": "Cookie policy – Dual Subtitles",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "2c8c332d80ad5213b0acaf82ffea88e8eedb4acdaecfd388d4203ec7a20ed798",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:937024174d7001f110c3aeb73888d7b3a5a4409166fdfdfe4bd8613859a70360",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-31"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refund policy – Dual Subtitles",
+      "description": "How refunds work for Dual Subtitles paid plans: write through the contact form, cancel any time, and a refund goes back to the card you paid with.",
+      "index": true,
+      "canonical": "/refund/",
+      "navLabel": "Refund policy – Dual Subtitles",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "5cf0888b9a3737335c3b9e3798e0935e3c180da5b37db4c5326588a23a4e3a52",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:73c21684249d52e31eff520b5cb925d66ae15dc36366141b0b37c06f92f45747",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-31"
+    }
+  ],
   "nav": [
-  {
-    "label": "Dual Subtitles",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  }
-],
+    {
+      "label": "Dual Subtitles",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#6b1226",
-  "surface": "#17100f",
-  "text": "#fff4ea",
-  "accent": "#ffc53d",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "",
-  "navigationModel": "",
-  "heroComposition": "",
-  "radiusFamily": "",
-  "buttonGeometry": "",
-  "surfaceTreatment": "",
-  "backgroundTexture": "",
-  "dataDisplay": "",
-  "iconLanguage": "",
-  "sectionSequence": [
-    "tool",
-    "how-it-works",
-    "modes",
-    "timing-offset",
-    "alignment",
-    "export-format",
-    "limits",
-    "faq"
-  ],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "",
-    "",
-    ""
-  ],
-  "typeScale": 1.45,
-  "headingWeight": 600,
-  "headingCase": "none",
-  "contentMeasure": 68,
-  "maxWidth": 1160,
-  "colors": {
     "background": "#6b1226",
     "surface": "#17100f",
     "text": "#fff4ea",
     "accent": "#ffc53d",
-    "secondary": "#f0bfc6",
-    "gradient": {
-      "angle": 150,
-      "from": "#7d2729",
-      "to": "#97482d"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "heroComposition": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "dataDisplay": "",
+    "iconLanguage": "",
+    "sectionSequence": [
+      "tool",
+      "how-it-works",
+      "modes",
+      "timing-offset",
+      "alignment",
+      "export-format",
+      "limits",
+      "faq"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      "",
+      ""
+    ],
+    "typeScale": 1.45,
+    "headingWeight": 600,
+    "headingCase": "none",
+    "contentMeasure": 68,
+    "maxWidth": 1160,
+    "colors": {
+      "background": "#6b1226",
+      "surface": "#17100f",
+      "text": "#fff4ea",
+      "accent": "#ffc53d",
+      "secondary": "#f0bfc6",
+      "gradient": {
+        "angle": 150,
+        "from": "#7d2729",
+        "to": "#97482d"
+      },
+      "font": "'Albert Sans', system-ui, sans-serif",
+      "headingFont": "'Sora', system-ui, sans-serif"
     },
-    "font": "'Albert Sans', system-ui, sans-serif",
-    "headingFont": "'Sora', system-ui, sans-serif"
-  },
-  "variantDefaults": {
-    "hero": "",
-    "tool": "",
-    "upload": "",
-    "input": "",
-    "select": "",
-    "primary": "",
-    "notReady": "",
-    "secondary": "",
-    "statusStrip": "",
-    "cards": "",
-    "steps": "",
-    "table": ""
-  },
-  "aestheticDirection": "",
-  "customDialect": {
-    "space": {
-      "related": 0.9,
-      "group": 1,
-      "section": 1.2
+    "variantDefaults": {
+      "hero": "",
+      "tool": "",
+      "upload": "",
+      "input": "",
+      "select": "",
+      "primary": "",
+      "notReady": "",
+      "secondary": "",
+      "statusStrip": "",
+      "cards": "",
+      "steps": "",
+      "table": ""
     },
-    "headingTracking": "-0.01em",
-    "displayFloorBoost": 1.05,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 0.9,
-      "distance": 1,
-      "ease": "cubic-bezier(0.25,0.1,0.25,1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Both lines land in one cue.",
-    "lede": "Drop a local video and two subtitle files, pair the cues by overlap, and export one bilingual SRT or VTT."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav",
-        "variant": "常规单行页眉：左端 32px 方标与 Dual Subtitles 字标，紧邻按约 28px 词距成组的 Pricing"
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 0.9,
+        "group": 1,
+        "section": 1.2
       },
-      {
-        "type": "hero",
-        "variant": "只渲染一行紧凑 Sora 600 暖白题名贴内容左缘（字号约 32–36px）；上方与题名和工作台之间都不放导语、眉标、",
-        "source": "tool",
-        "emphasis": "lead"
-      },
-      {
-        "type": "tool",
-        "variant": "一整块横贯内容宽的近黑屏幕工作台（#17100F、2px #8E3143 边、14px 圆角、24px 内边距）：左侧一",
-        "source": "tool",
-        "capability": "merge-dual-subtitles"
-      },
-      {
-        "type": "statusStrip",
-        "variant": "贴工作台底边的一行 role=status 活文本：空闲说还需要什么文件，运行报阶段与进度，成功报配对数与未配对数，错误",
-        "source": "tool"
-      },
-      {
-        "type": "prose",
-        "variant": "紧贴工作台正下方的冻结短答（opening 段落与两条入口链接）与本节的输入说明；行宽控制在 72 字符以内，左对齐",
-        "source": "tool",
-        "emphasis": "normal"
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "steps",
-                "variant": "四拍有序步骤：与正文同字号的普通金色数字，标题在上、一句说明在下；其后的失败与漂移两条说明作为无框题文行接在同一栏",
-                "source": "how-it-works"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "media",
-                "variant": "栏宽竖构图照片 /images/evening-screening.png，10px 圆角、无描边、不叠字，图下 14p",
-                "source": "how-it-works"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "cards",
-        "variant": "两条无框题文行两列并排（手机单列）：标题写读者手上有什么，正文写这个工具会做什么",
-        "source": "modes"
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 6,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "无框题文行；与偏移有关的数字用等宽数字呈现，共享本栏左缘",
-                "source": "timing-offset"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 6,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "无框题文行；本栏顶部用代码绘制一条重叠窗小图（两条时间条与一条金色竖带）说明“最长的重叠胜出”",
-                "source": "alignment"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "table",
-                "variant": "表头下一条 2px #8E3143 实线，偶行压 #241A19，时间码示例用等宽字；窄屏重排为带列名的行卡",
-                "source": "export-format",
-                "mobilePresentation": "cards"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "本节其余条目作无框题文行，与表格共享上缘与标题尺度",
-                "source": "export-format"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "cards",
-        "variant": "整组落在下压一阶的 #4A0C1A 平涂色块上（14px 圆角、24px 内边距）：无框题文行两列排布（手机单列）",
-        "source": "limits"
-      },
-      {
-        "type": "faq",
-        "variant": "单列原生 details/summary，无卡片框、无分割线；问题 20px Sora 600，点击区 ≥48px",
-        "source": "faq"
-      },
-      {
-        "type": "actions",
-        "variant": "全页唯一收尾带：深一阶酒红 #4A0C1A 平涂大圆角块横贯内容宽，左端一条金色重叠窗竖带作端点；内有一句回到工作台的话",
-        "source": "tool"
-      },
-      {
-        "type": "footer",
-        "variant": "深酒红底页脚：左列方标、字标与 footer_note，右列 Tool / Support / Legal 三组链接"
+      "headingTracking": "-0.01em",
+      "displayFloorBoost": 1.05,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.9,
+        "distance": 1,
+        "ease": "cubic-bezier(0.25,0.1,0.25,1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "酒红场上一行紧凑暖白题名、一句短答与月/年切换；切换控制紧贴题名之下，其上方不放任何别的内容",
-          "source": "plans",
-          "emphasis": "lead"
-        },
-        {
-          "type": "cards",
-          "variant": "三档并排（Free / Pro / Studio）：每张先写访客感受得到的好处，再写今天应付的大字价格、周期与节省说明、",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "variant": "表头下一条 2px #8E3143 线，偶行压 #241A19，推荐列整列压一档更亮的底；窄屏重排为带列名标签的行卡",
-          "source": "comparison",
-          "mobilePresentation": "cards"
-        },
-        {
-          "type": "faq",
-          "variant": "单列原生 details/summary，折叠；问题 20px Sora 600，答案 17px，点击区 ≥48px，保",
-          "source": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Both lines land in one cue.",
+      "lede": "Drop a local video and two subtitle files, pair the cues by overlap, and export one bilingual SRT or VTT."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "酒红场上一行紧凑暖白题名与一句短答；表单紧随其后，不被说明文字推离首屏",
-          "source": "what-to-write-about",
-          "emphasis": "lead"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "form",
-                  "variant": "工作台同族的近黑面板（#17100F、2px #8E3143 边、14px 圆角）：标签在上、字段同族、唯一实心金色主按",
-                  "capability": "contact-message",
-                  "children": [
-                    {
-                      "type": "select",
-                      "label": "What this is about",
-                      "name": "topic",
-                      "required": true,
-                      "options": [
-                        "[object Object]",
-                        "[object Object]",
-                        "[object Object]",
-                        "[object Object]"
-                      ]
-                    },
-                    {
-                      "type": "input",
-                      "label": "Your email",
-                      "name": "email",
-                      "placeholder": "you@example.com",
-                      "required": true,
-                      "inputType": "email"
-                    },
-                    {
-                      "type": "textarea",
-                      "label": "What you were doing, what files you used, what you expected",
-                      "name": "message",
-                      "placeholder": "I dropped two .srt files and the second one nothing matched.",
-                      "required": true
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "无框题文行，与表单同一上缘；说明谁在读、回信方式与需要等多久",
-                  "source": "how-we-answer"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "cards",
-          "variant": "整组落在下压一阶的 #4A0C1A 平涂色块上（14px 圆角、24px 内边距）：无框题文行两列排布（手机单列）",
-          "source": "what-we-cannot-help-with"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "酒红场上一行紧凑暖白题名",
-          "source": "what-stays-on-your-device",
-          "emphasis": "lead"
-        },
-        {
-          "type": "stack",
-          "children": [
-            {
-              "type": "prose",
-              "variant": "阅读行宽 68–72 字符的正文与分节标题，节间留白大于段间",
-              "source": "what-stays-on-your-device"
-            },
-            {
-              "type": "prose",
-              "source": "what-is-sent-and-why"
-            },
-            {
-              "type": "prose",
-              "variant": "整节落在 #4A0C1A 下压色块上",
-              "source": "who-is-involved"
-            },
-            {
-              "type": "prose",
-              "source": "your-choices"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "酒红场上一行紧凑暖白题名",
-          "source": "using-the-tool",
-          "emphasis": "lead"
-        },
-        {
-          "type": "stack",
-          "children": [
-            {
-              "type": "prose",
-              "source": "using-the-tool"
-            },
-            {
-              "type": "prose",
-              "variant": "整节落在 #4A0C1A 下压色块上，价格与周期用等宽数字",
-              "source": "paid-plans"
-            },
-            {
-              "type": "prose",
-              "source": "limits-and-law"
-            },
-            {
-              "type": "prose",
-              "source": "independence"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookies/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "酒红场上一行紧凑暖白题名",
-          "source": "what-we-store",
-          "emphasis": "lead"
-        },
-        {
-          "type": "stack",
-          "children": [
-            {
-              "type": "prose",
-              "source": "what-we-store"
-            },
-            {
-              "type": "prose",
-              "variant": "整节落在 #4A0C1A 下压色块上",
-              "source": "what-we-do-not-use"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "酒红场上一行紧凑暖白题名",
-          "source": "when-we-refund",
-          "emphasis": "lead"
-        },
-        {
-          "type": "stack",
-          "children": [
-            {
-              "type": "prose",
-              "source": "when-we-refund"
-            },
-            {
-              "type": "prose",
-              "source": "when-we-do-not"
-            },
-            {
-              "type": "prose",
-              "variant": "整节落在 #4A0C1A 下压色块上，含指向 /contact/ 的表单链接",
-              "source": "how-the-request-works"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
@@ -863,657 +454,1092 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "酒红场上一行紧凑暖白题名、一句短答与月/年切换；切换控制紧贴题名之下，其上方不放任何别的内容",
+            "source": "plans",
+            "emphasis": "lead"
+          },
+          {
+            "type": "cards",
+            "variant": "三档并排（Free / Pro / Studio）：每张先写访客感受得到的好处，再写今天应付的大字价格、周期与节省说明、",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "variant": "表头下一条 2px #8E3143 线，偶行压 #241A19，推荐列整列压一档更亮的底；窄屏重排为带列名标签的行卡",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "faq",
+            "variant": "单列原生 details/summary，折叠；问题 20px Sora 600，答案 17px，点击区 ≥48px，保",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "酒红场上一行紧凑暖白题名与一句短答；表单紧随其后，不被说明文字推离首屏",
+            "source": "what-to-write-about",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "form",
+                    "variant": "工作台同族的近黑面板（#17100F、2px #8E3143 边、14px 圆角）：标签在上、字段同族、唯一实心金色主按",
+                    "capability": "contact-message",
+                    "children": [
+                      {
+                        "type": "select",
+                        "label": "What this is about",
+                        "name": "topic",
+                        "required": true,
+                        "options": [
+                          "[object Object]",
+                          "[object Object]",
+                          "[object Object]",
+                          "[object Object]"
+                        ]
+                      },
+                      {
+                        "type": "input",
+                        "label": "Your email",
+                        "name": "email",
+                        "placeholder": "you@example.com",
+                        "required": true,
+                        "inputType": "email"
+                      },
+                      {
+                        "type": "textarea",
+                        "label": "What you were doing, what files you used, what you expected",
+                        "name": "message",
+                        "placeholder": "I dropped two .srt files and the second one nothing matched.",
+                        "required": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "无框题文行，与表单同一上缘；说明谁在读、回信方式与需要等多久",
+                    "source": "how-we-answer"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "整组落在下压一阶的 #4A0C1A 平涂色块上（14px 圆角、24px 内边距）：无框题文行两列排布（手机单列）",
+            "source": "what-we-cannot-help-with"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "酒红场上一行紧凑暖白题名",
+            "source": "what-stays-on-your-device",
+            "emphasis": "lead"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "variant": "阅读行宽 68–72 字符的正文与分节标题，节间留白大于段间",
+                "source": "what-stays-on-your-device"
+              },
+              {
+                "type": "prose",
+                "source": "what-is-sent-and-why"
+              },
+              {
+                "type": "prose",
+                "variant": "整节落在 #4A0C1A 下压色块上",
+                "source": "who-is-involved"
+              },
+              {
+                "type": "prose",
+                "source": "your-choices"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "酒红场上一行紧凑暖白题名",
+            "source": "using-the-tool",
+            "emphasis": "lead"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "using-the-tool"
+              },
+              {
+                "type": "prose",
+                "variant": "整节落在 #4A0C1A 下压色块上，价格与周期用等宽数字",
+                "source": "paid-plans"
+              },
+              {
+                "type": "prose",
+                "source": "limits-and-law"
+              },
+              {
+                "type": "prose",
+                "source": "independence"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "酒红场上一行紧凑暖白题名",
+            "source": "what-we-store",
+            "emphasis": "lead"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "what-we-store"
+              },
+              {
+                "type": "prose",
+                "variant": "整节落在 #4A0C1A 下压色块上",
+                "source": "what-we-do-not-use"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "酒红场上一行紧凑暖白题名",
+            "source": "when-we-refund",
+            "emphasis": "lead"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "when-we-refund"
+              },
+              {
+                "type": "prose",
+                "source": "when-we-do-not"
+              },
+              {
+                "type": "prose",
+                "variant": "整节落在 #4A0C1A 下压色块上，含指向 /contact/ 的表单链接",
+                "source": "how-the-request-works"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav",
+            "variant": "常规单行页眉：左端 32px 方标与 Dual Subtitles 字标，紧邻按约 28px 词距成组的 Pricing"
+          },
+          {
+            "type": "hero",
+            "variant": "只渲染一行紧凑 Sora 600 暖白题名贴内容左缘（字号约 32–36px）；上方与题名和工作台之间都不放导语、眉标、",
+            "source": "tool",
+            "emphasis": "lead"
+          },
+          {
+            "type": "tool",
+            "variant": "一整块横贯内容宽的近黑屏幕工作台（#17100F、2px #8E3143 边、14px 圆角、24px 内边距）：左侧一",
+            "source": "tool",
+            "capability": "merge-dual-subtitles"
+          },
+          {
+            "type": "statusStrip",
+            "variant": "贴工作台底边的一行 role=status 活文本：空闲说还需要什么文件，运行报阶段与进度，成功报配对数与未配对数，错误",
+            "source": "tool"
+          },
+          {
+            "type": "prose",
+            "variant": "紧贴工作台正下方的冻结短答（opening 段落与两条入口链接）与本节的输入说明；行宽控制在 72 字符以内，左对齐",
+            "source": "tool",
+            "emphasis": "normal"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "steps",
+                    "variant": "四拍有序步骤：与正文同字号的普通金色数字，标题在上、一句说明在下；其后的失败与漂移两条说明作为无框题文行接在同一栏",
+                    "source": "how-it-works"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "栏宽竖构图照片 /images/evening-screening.png，10px 圆角、无描边、不叠字，图下 14p",
+                    "source": "how-it-works"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "两条无框题文行两列并排（手机单列）：标题写读者手上有什么，正文写这个工具会做什么",
+            "source": "modes"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "无框题文行；与偏移有关的数字用等宽数字呈现，共享本栏左缘",
+                    "source": "timing-offset"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "无框题文行；本栏顶部用代码绘制一条重叠窗小图（两条时间条与一条金色竖带）说明“最长的重叠胜出”",
+                    "source": "alignment"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "table",
+                    "variant": "表头下一条 2px #8E3143 实线，偶行压 #241A19，时间码示例用等宽字；窄屏重排为带列名的行卡",
+                    "source": "export-format",
+                    "mobilePresentation": "cards"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "本节其余条目作无框题文行，与表格共享上缘与标题尺度",
+                    "source": "export-format"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "整组落在下压一阶的 #4A0C1A 平涂色块上（14px 圆角、24px 内边距）：无框题文行两列排布（手机单列）",
+            "source": "limits"
+          },
+          {
+            "type": "faq",
+            "variant": "单列原生 details/summary，无卡片框、无分割线；问题 20px Sora 600，点击区 ≥48px",
+            "source": "faq"
+          },
+          {
+            "type": "actions",
+            "variant": "全页唯一收尾带：深一阶酒红 #4A0C1A 平涂大圆角块横贯内容宽，左端一条金色重叠窗竖带作端点；内有一句回到工作台的话",
+            "source": "tool"
+          },
+          {
+            "type": "footer",
+            "variant": "深酒红底页脚：左列方标、字标与 footer_note，右列 Tool / Support / Legal 三组链接"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [
-  {
-    "id": "contact-message",
-    "title": "准备一条支持留言",
-    "summary": "整理访客在联系页写下的内容（去首尾空白、压缩连续空白），并把字数报给访客，确认信息是否够用，再由站点的联系表单发出。",
-    "operation": "text-transform",
-    "params": {
-      "pipeline": [
-        "trim",
-        "collapse-whitespace",
-        "count"
+    {
+      "id": "contact-message",
+      "title": "准备一条支持留言",
+      "summary": "整理访客在联系页写下的内容（去首尾空白、压缩连续空白），并把字数报给访客，确认信息是否够用，再由站点的联系表单发出。",
+      "operation": "text-transform",
+      "params": {
+        "pipeline": [
+          "trim",
+          "collapse-whitespace",
+          "count"
+        ],
+        "sourceInput": "message"
+      },
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "写的字只留在浏览器里，直到访客按下发送，经站点自己的联系表单送出一封邮件。",
+      "inputs": [
+        {
+          "id": "topic",
+          "kind": "select",
+          "label": "What this is about",
+          "required": true,
+          "options": [
+            {
+              "value": "result",
+              "label": "A wrong or missing result"
+            },
+            {
+              "value": "billing",
+              "label": "A paid plan or billing"
+            },
+            {
+              "value": "privacy",
+              "label": "A privacy request"
+            },
+            {
+              "value": "other",
+              "label": "Something else"
+            }
+          ]
+        },
+        {
+          "id": "email",
+          "kind": "text",
+          "label": "Your email",
+          "required": true
+        },
+        {
+          "id": "message",
+          "kind": "text",
+          "label": "What you were doing, what files you used, what you expected",
+          "required": true
+        }
       ],
-      "sourceInput": "message"
-    },
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "写的字只留在浏览器里，直到访客按下发送，经站点自己的联系表单送出一封邮件。",
-    "inputs": [
-      {
-        "id": "topic",
-        "kind": "select",
-        "label": "What this is about",
-        "required": true,
-        "options": [
-          {
-            "value": "result",
-            "label": "A wrong or missing result"
-          },
-          {
-            "value": "billing",
-            "label": "A paid plan or billing"
-          },
-          {
-            "value": "privacy",
-            "label": "A privacy request"
-          },
-          {
-            "value": "other",
-            "label": "Something else"
-          }
-        ]
+      "outputs": [
+        {
+          "kind": "text",
+          "label": "Prepared message"
+        }
+      ],
+      "states": {
+        "idle": "Pick what this is about, then write the files you used and what you expected.",
+        "working": "Checking the message.",
+        "success": "Message ready to send — replies go to the address you gave.",
+        "error": "A message of at least 20 characters is needed before it can be sent.",
+        "empty": "No message yet."
       },
-      {
-        "id": "email",
-        "kind": "text",
-        "label": "Your email",
-        "required": true
+      "validation": [
+        {
+          "id": "message-too-short",
+          "rule": "message is at least 20 characters after trimming",
+          "message": "Say what you were doing and what you expected, in a sentence or two."
+        }
+      ],
+      "limits": {
+        "notes": "Message up to 4000 characters, checked in the browser; nothing is stored locally."
       },
-      {
-        "id": "message",
-        "kind": "text",
-        "label": "What you were doing, what files you used, what you expected",
-        "required": true
-      }
-    ],
-    "outputs": [
-      {
-        "kind": "text",
-        "label": "Prepared message"
-      }
-    ],
-    "states": {
-      "idle": "Pick what this is about, then write the files you used and what you expected.",
-      "working": "Checking the message.",
-      "success": "Message ready to send — replies go to the address you gave.",
-      "error": "A message of at least 20 characters is needed before it can be sent.",
-      "empty": "No message yet."
-    },
-    "validation": [
-      {
-        "id": "message-too-short",
-        "rule": "message is at least 20 characters after trimming",
-        "message": "Say what you were doing and what you expected, in a sentence or two."
-      }
-    ],
-    "limits": {
-      "notes": "Message up to 4000 characters, checked in the browser; nothing is stored locally."
-    },
-    "telemetry": [
-      "contact-started",
-      "contact-sent"
-    ]
-  }
-],
+      "telemetry": [
+        "contact-started",
+        "contact-sent"
+      ]
+    }
+  ],
   "toolSpecs": [
-  {
-    "id": "merge-dual-subtitles",
-    "title": "Merge two subtitle files into one bilingual SRT or VTT",
-    "jtbd": "Merge two SRT/VTT files into one bilingual SRT/VTT: pair each original cue with the cue that overlaps it longest in time, keep the original timestamps, put both lines in one cue, flag unpaired cues and apply one whole-file offset.",
-    "inputs": [
-      {
-        "id": "original",
-        "kind": "file",
-        "label": "First subtitle file (original language)",
-        "required": true,
-        "typical": {
-          "kind": "text",
-          "profile": "an SRT or VTT file of 50–400 cues, 5–80 KB of UTF-8 plain text",
-          "content": "subtitle file in the video's original language"
+    {
+      "id": "merge-dual-subtitles",
+      "title": "Merge two subtitle files into one bilingual SRT or VTT",
+      "jtbd": "Merge two SRT/VTT files into one bilingual SRT/VTT: pair each original cue with the cue that overlaps it longest in time, keep the original timestamps, put both lines in one cue, flag unpaired cues and apply one whole-file offset.",
+      "inputs": [
+        {
+          "id": "original",
+          "kind": "file",
+          "label": "First subtitle file (original language)",
+          "required": true,
+          "typical": {
+            "kind": "text",
+            "profile": "an SRT or VTT file of 50–400 cues, 5–80 KB of UTF-8 plain text",
+            "content": "subtitle file in the video's original language"
+          }
+        },
+        {
+          "id": "translation",
+          "kind": "file",
+          "label": "Second subtitle file (other language)",
+          "required": true,
+          "typical": {
+            "kind": "text",
+            "profile": "an SRT or VTT file of 50–400 cues, 5–80 KB of UTF-8 plain text",
+            "content": "subtitle file in the language the visitor reads along in"
+          }
+        },
+        {
+          "id": "video",
+          "kind": "file",
+          "label": "Local video (optional, preview only)",
+          "required": true,
+          "typical": {
+            "kind": "video",
+            "profile": "one local MP4, WebM or MOV film or episode, 100 MB–2 GB; it is never uploaded"
+          }
+        },
+        {
+          "id": "offset",
+          "kind": "number",
+          "label": "Whole-file offset in seconds",
+          "placeholder": "0"
+        },
+        {
+          "id": "format",
+          "kind": "select",
+          "label": "Export format",
+          "options": [
+            {
+              "value": "srt",
+              "label": "SRT (SubRip)"
+            },
+            {
+              "value": "vtt",
+              "label": "VTT (WebVTT)"
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "kind": "select",
+          "label": "Line order inside each cue",
+          "options": [
+            {
+              "value": "original-top",
+              "label": "Original on top"
+            },
+            {
+              "value": "translation-top",
+              "label": "Translation on top"
+            }
+          ]
+        },
+        {
+          "id": "previewsize",
+          "kind": "select",
+          "label": "Preview text size",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ]
+        },
+        {
+          "id": "previewcolor",
+          "kind": "select",
+          "label": "Preview translation colour",
+          "options": [
+            {
+              "value": "gold",
+              "label": "Gold"
+            },
+            {
+              "value": "white",
+              "label": "White"
+            }
+          ]
         }
+      ],
+      "output": {
+        "label": "The paired cue list and the merged subtitle file",
+        "description": "In the panel's result area, one row per merged cue: its timecode (the original cue's start and end, plus the whole-file offset, as HH:MM:SS,mmm for SRT and HH:MM:SS.mmm for VTT), then the original lin"
       },
-      {
-        "id": "translation",
-        "kind": "file",
-        "label": "Second subtitle file (other language)",
-        "required": true,
-        "typical": {
-          "kind": "text",
-          "profile": "an SRT or VTT file of 50–400 cues, 5–80 KB of UTF-8 plain text",
-          "content": "subtitle file in the language the visitor reads along in"
+      "acceptance": [
+        {
+          "id": "pairs-by-longest-overlap",
+          "given": {
+            "offset": "0",
+            "format": "srt",
+            "order": "original-top",
+            "previewsize": "medium",
+            "previewcolor": "gold"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Good morning."
+            },
+            {
+              "kind": "contains",
+              "value": "Buenos dias."
+            },
+            {
+              "kind": "contains",
+              "value": "00:00:01,000 --> 00:00:03,000"
+            },
+            {
+              "kind": "contains",
+              "value": "00:00:03,200 --> 00:00:05,000"
+            }
+          ],
+          "files": {
+            "original": {
+              "name": "lesson-en.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
+            },
+            "translation": {
+              "name": "lesson-es.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwyMDAgLS0+IDAwOjAwOjAzLDEwMApCdWVub3MgZGlhcy4KCjIKMDA6MDA6MDMsNDAwIC0tPiAwMDowMDowNSwyMDAKVmFtb3NgeWEuCg=="
+            }
+          },
+          "expectedState": "success"
+        },
+        {
+          "id": "offset-shifts-every-cue",
+          "given": {
+            "offset": "1.5",
+            "format": "srt",
+            "order": "original-top",
+            "previewsize": "medium",
+            "previewcolor": "gold"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "00:00:02,500 --> 00:00:04,500"
+            },
+            {
+              "kind": "contains",
+              "value": "00:00:04,700 --> 00:00:06,500"
+            },
+            {
+              "kind": "contains",
+              "value": "Buenos dias."
+            }
+          ],
+          "files": {
+            "original": {
+              "name": "lesson-en.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
+            },
+            "translation": {
+              "name": "lesson-es.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwyMDAgLS0+IDAwOjAwOjAzLDEwMApCdWVub3MgZGlhcy4KCjIKMDA6MDA6MDMsNDAwIC0tPiAwMDowMDowNSwyMDAKVmFtb3NgeWEuCg=="
+            }
+          },
+          "expectedState": "success"
+        },
+        {
+          "id": "vtt-export-with-swapped-lines",
+          "given": {
+            "offset": "0",
+            "format": "vtt",
+            "order": "translation-top",
+            "previewsize": "small",
+            "previewcolor": "white"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "WEBVTT"
+            },
+            {
+              "kind": "contains",
+              "value": "00:00:01.000 --> 00:00:03.000"
+            },
+            {
+              "kind": "contains",
+              "value": "Buenos dias."
+            }
+          ],
+          "files": {
+            "original": {
+              "name": "lesson-en.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
+            },
+            "translation": {
+              "name": "lesson-es.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwyMDAgLS0+IDAwOjAwOjAzLDEwMApCdWVub3MgZGlhcy4KCjIKMDA6MDA6MDMsNDAwIC0tPiAwMDowMDowNSwyMDAKVmFtb3NgeWEuCg=="
+            }
+          },
+          "expectedState": "success"
+        },
+        {
+          "id": "local-video-preview-length",
+          "given": {
+            "offset": "0",
+            "format": "srt",
+            "order": "original-top",
+            "previewsize": "medium",
+            "previewcolor": "gold"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "0:02"
+            },
+            {
+              "kind": "contains",
+              "value": "Good morning."
+            }
+          ],
+          "files": {
+            "original": {
+              "name": "lesson-en.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
+            },
+            "translation": {
+              "name": "lesson-es.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwyMDAgLS0+IDAwOjAwOjAzLDEwMApCdWVub3MgZGlhcy4KCjIKMDA6MDA6MDMsNDAwIC0tPiAwMDowMDowNSwyMDAKVmFtb3NgeWEuCg=="
+            },
+            "video": {
+              "name": "shipsite-test-video.mp4",
+              "mimeType": "video/mp4",
+              "base64": "AAAAGGZ0eXBpc29t"
+            }
+          },
+          "expectedState": "success"
+        },
+        {
+          "id": "missing-second-file-refused",
+          "given": {
+            "offset": "0",
+            "format": "srt",
+            "order": "original-top",
+            "previewsize": "medium",
+            "previewcolor": "gold"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "second subtitle file"
+            }
+          ],
+          "files": {
+            "original": {
+              "name": "lesson-en.srt",
+              "mimeType": "text/plain",
+              "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
+            },
+            "translation": null
+          },
+          "expectedState": "error"
         }
-      },
-      {
-        "id": "video",
-        "kind": "file",
-        "label": "Local video (optional, preview only)",
-        "required": true,
-        "typical": {
-          "kind": "video",
-          "profile": "one local MP4, WebM or MOV film or episode, 100 MB–2 GB; it is never uploaded"
-        }
-      },
-      {
-        "id": "offset",
-        "kind": "number",
-        "label": "Whole-file offset in seconds",
-        "placeholder": "0"
-      },
-      {
-        "id": "format",
-        "kind": "select",
-        "label": "Export format",
-        "options": [
-          {
-            "value": "srt",
-            "label": "SRT (SubRip)"
-          },
-          {
-            "value": "vtt",
-            "label": "VTT (WebVTT)"
-          }
-        ]
-      },
-      {
-        "id": "order",
-        "kind": "select",
-        "label": "Line order inside each cue",
-        "options": [
-          {
-            "value": "original-top",
-            "label": "Original on top"
-          },
-          {
-            "value": "translation-top",
-            "label": "Translation on top"
-          }
-        ]
-      },
-      {
-        "id": "previewsize",
-        "kind": "select",
-        "label": "Preview text size",
-        "options": [
-          {
-            "value": "small",
-            "label": "Small"
-          },
-          {
-            "value": "medium",
-            "label": "Medium"
-          },
-          {
-            "value": "large",
-            "label": "Large"
-          }
-        ]
-      },
-      {
-        "id": "previewcolor",
-        "kind": "select",
-        "label": "Preview translation colour",
-        "options": [
-          {
-            "value": "gold",
-            "label": "Gold"
-          },
-          {
-            "value": "white",
-            "label": "White"
-          }
-        ]
-      }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "两份字幕文件与本地视频都在访客自己的浏览器里读取和配对，没有任何字节发到服务器；视频只用于预览播放。只有付费档的云端翻译会把一份字幕文件送到站点服务器。"
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Merge two SRT/VTT files into one bilingual SRT/VTT: pair each original cue with the cue that overlaps it longest in time, keep the original timestamps, put both lines in one cue, flag unpaired cues and apply one whole-file offset."
     ],
-    "output": {
-      "label": "The paired cue list and the merged subtitle file",
-      "description": "In the panel's result area, one row per merged cue: its timecode (the original cue's start and end, plus the whole-file offset, as HH:MM:SS,mmm for SRT and HH:MM:SS.mmm for VTT), then the original lin"
-    },
-    "acceptance": [
-      {
-        "id": "pairs-by-longest-overlap",
-        "given": {
-          "offset": "0",
-          "format": "srt",
-          "order": "original-top",
-          "previewsize": "medium",
-          "previewcolor": "gold"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Good morning."
-          },
-          {
-            "kind": "contains",
-            "value": "Buenos dias."
-          },
-          {
-            "kind": "contains",
-            "value": "00:00:01,000 --> 00:00:03,000"
-          },
-          {
-            "kind": "contains",
-            "value": "00:00:03,200 --> 00:00:05,000"
-          }
-        ],
-        "files": {
-          "original": {
-            "name": "lesson-en.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
-          },
-          "translation": {
-            "name": "lesson-es.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwyMDAgLS0+IDAwOjAwOjAzLDEwMApCdWVub3MgZGlhcy4KCjIKMDA6MDA6MDMsNDAwIC0tPiAwMDowMDowNSwyMDAKVmFtb3NgeWEuCg=="
-          }
-        },
-        "expectedState": "success"
-      },
-      {
-        "id": "offset-shifts-every-cue",
-        "given": {
-          "offset": "1.5",
-          "format": "srt",
-          "order": "original-top",
-          "previewsize": "medium",
-          "previewcolor": "gold"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "00:00:02,500 --> 00:00:04,500"
-          },
-          {
-            "kind": "contains",
-            "value": "00:00:04,700 --> 00:00:06,500"
-          },
-          {
-            "kind": "contains",
-            "value": "Buenos dias."
-          }
-        ],
-        "files": {
-          "original": {
-            "name": "lesson-en.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
-          },
-          "translation": {
-            "name": "lesson-es.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwyMDAgLS0+IDAwOjAwOjAzLDEwMApCdWVub3MgZGlhcy4KCjIKMDA6MDA6MDMsNDAwIC0tPiAwMDowMDowNSwyMDAKVmFtb3NgeWEuCg=="
-          }
-        },
-        "expectedState": "success"
-      },
-      {
-        "id": "vtt-export-with-swapped-lines",
-        "given": {
-          "offset": "0",
-          "format": "vtt",
-          "order": "translation-top",
-          "previewsize": "small",
-          "previewcolor": "white"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "WEBVTT"
-          },
-          {
-            "kind": "contains",
-            "value": "00:00:01.000 --> 00:00:03.000"
-          },
-          {
-            "kind": "contains",
-            "value": "Buenos dias."
-          }
-        ],
-        "files": {
-          "original": {
-            "name": "lesson-en.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
-          },
-          "translation": {
-            "name": "lesson-es.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwyMDAgLS0+IDAwOjAwOjAzLDEwMApCdWVub3MgZGlhcy4KCjIKMDA6MDA6MDMsNDAwIC0tPiAwMDowMDowNSwyMDAKVmFtb3NgeWEuCg=="
-          }
-        },
-        "expectedState": "success"
-      },
-      {
-        "id": "local-video-preview-length",
-        "given": {
-          "offset": "0",
-          "format": "srt",
-          "order": "original-top",
-          "previewsize": "medium",
-          "previewcolor": "gold"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "0:02"
-          },
-          {
-            "kind": "contains",
-            "value": "Good morning."
-          }
-        ],
-        "files": {
-          "original": {
-            "name": "lesson-en.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
-          },
-          "translation": {
-            "name": "lesson-es.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwyMDAgLS0+IDAwOjAwOjAzLDEwMApCdWVub3MgZGlhcy4KCjIKMDA6MDA6MDMsNDAwIC0tPiAwMDowMDowNSwyMDAKVmFtb3NgeWEuCg=="
-          },
-          "video": {
-            "name": "shipsite-test-video.mp4",
-            "mimeType": "video/mp4",
-            "base64": "AAAAGGZ0eXBpc29t"
-          }
-        },
-        "expectedState": "success"
-      },
-      {
-        "id": "missing-second-file-refused",
-        "given": {
-          "offset": "0",
-          "format": "srt",
-          "order": "original-top",
-          "previewsize": "medium",
-          "previewcolor": "gold"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "second subtitle file"
-          }
-        ],
-        "files": {
-          "original": {
-            "name": "lesson-en.srt",
-            "mimeType": "text/plain",
-            "base64": "MQowMDowMDowMSwwMDAgLS0+IDAwOjAwOjAzLDAwMApHb29kIG1vcm5pbmcuCgoyCjAwOjAwOjAzLDIwMCAtLT4gMDA6MDA6MDUsMDAwClNoYWxsIHdlIGdvPwo="
-          },
-          "translation": null
-        },
-        "expectedState": "error"
-      }
-    ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "两份字幕文件与本地视频都在访客自己的浏览器里读取和配对，没有任何字节发到服务器；视频只用于预览播放。只有付费档的云端翻译会把一份字幕文件送到站点服务器。"
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Merge two SRT/VTT files into one bilingual SRT/VTT: pair each original cue with the cue that overlaps it longest in time, keep the original timestamps, put both lines in one cue, flag unpaired cues and apply one whole-file offset."],"requiresAuth":true,"requiresBilling":true},
+    "requiresAuth": true,
+    "requiresBilling": true
+  },
   "publicSalesAllowed": true,
-  "freeFirstLaunch": null,
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "fbbf13fe31f15f99127e15bf5e776cf1b9d993c66dc96e99fb5c5639e3adaa11",
   "assetPlan": [
-  {
-    "path": "/images/evening-screening.png",
-    "subject": "",
-    "purpose": "",
-    "alt": "An adult wearing headphones leans toward a laptop at a desk at night, watching a film on the screen",
-    "source": "https://images.pexels.com/photos/19947408/pexels-photo-19947408.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/man-watching-a-movie-on-a-laptop-19947408/",
-    "license": "pexels-license",
-    "attribution": "Baset Alhasan via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "how-it-works",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Set in the right column of the four-step row at column width, cropped to 4:5 with a 10px radius, no border and no shadow, pushed one tone toward the wine field",
-    "shape": "4:5 portrait crop, 10px radius",
-    "caption": "The work happens where the film already plays: this tool only asks for the subtitle file that goes with it."
-  },
-  {
-    "path": "/images/entities/milliseconds-separator.svg",
-    "subject": "Milliseconds separator",
-    "purpose": "",
-    "alt": "Milliseconds separator",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Milliseconds separator",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/first-line-of-file.svg",
-    "subject": "First line of file",
-    "purpose": "",
-    "alt": "First line of file",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "First line of file",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/where-it-plays.svg",
-    "subject": "Where it plays",
-    "purpose": "",
-    "alt": "Where it plays",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Where it plays",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/each-cue-holds.svg",
-    "subject": "Each cue holds",
-    "purpose": "",
-    "alt": "Each cue holds",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Each cue holds",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/timing-line-shape.svg",
-    "subject": "Timing line shape",
-    "purpose": "",
-    "alt": "Timing line shape",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Timing line shape",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/what-its-format-note-says.svg",
-    "subject": "What its format note says",
-    "purpose": "",
-    "alt": "What its format note says",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "What its format note says",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/best-for.svg",
-    "subject": "Best for",
-    "purpose": "",
-    "alt": "Best for",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Best for",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/tier-free.svg",
-    "subject": "Free",
-    "purpose": "",
-    "alt": "Free",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "tier-free",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/tier-pro.svg",
-    "subject": "Pro",
-    "purpose": "",
-    "alt": "Pro",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "tier-pro",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/tier-studio.svg",
-    "subject": "Studio",
-    "purpose": "",
-    "alt": "Studio",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "tier-studio",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/evening-screening.png",
+      "subject": "",
+      "purpose": "",
+      "alt": "An adult wearing headphones leans toward a laptop at a desk at night, watching a film on the screen",
+      "source": "https://images.pexels.com/photos/19947408/pexels-photo-19947408.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/man-watching-a-movie-on-a-laptop-19947408/",
+      "license": "pexels-license",
+      "attribution": "Baset Alhasan via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "how-it-works",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Set in the right column of the four-step row at column width, cropped to 4:5 with a 10px radius, no border and no shadow, pushed one tone toward the wine field",
+      "shape": "4:5 portrait crop, 10px radius",
+      "caption": "The work happens where the film already plays: this tool only asks for the subtitle file that goes with it."
+    },
+    {
+      "path": "/images/entities/milliseconds-separator.svg",
+      "subject": "Milliseconds separator",
+      "purpose": "",
+      "alt": "Milliseconds separator",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Milliseconds separator",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/first-line-of-file.svg",
+      "subject": "First line of file",
+      "purpose": "",
+      "alt": "First line of file",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "First line of file",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/where-it-plays.svg",
+      "subject": "Where it plays",
+      "purpose": "",
+      "alt": "Where it plays",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Where it plays",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/each-cue-holds.svg",
+      "subject": "Each cue holds",
+      "purpose": "",
+      "alt": "Each cue holds",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Each cue holds",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/timing-line-shape.svg",
+      "subject": "Timing line shape",
+      "purpose": "",
+      "alt": "Timing line shape",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Timing line shape",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/what-its-format-note-says.svg",
+      "subject": "What its format note says",
+      "purpose": "",
+      "alt": "What its format note says",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "What its format note says",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/best-for.svg",
+      "subject": "Best for",
+      "purpose": "",
+      "alt": "Best for",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Best for",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/tier-free.svg",
+      "subject": "Free",
+      "purpose": "",
+      "alt": "Free",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "tier-free",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/tier-pro.svg",
+      "subject": "Pro",
+      "purpose": "",
+      "alt": "Pro",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "tier-pro",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/tier-studio.svg",
+      "subject": "Studio",
+      "purpose": "",
+      "alt": "Studio",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "tier-studio",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#6B1226;--surface:#17100F;--surface-2:#241A19;--surface-3:#4A0C1A;--text:#FFF4EA;--text-dim:#F0BFC6;--accent:#FFC53D;--accent-press:#E9AE20;--on-accent:#17100F;--line:#8E3143;--line-soft:#5C1B2B;--radius:14px;--radius-sm:10px;--radius-ctl:8px;--font-heading:'Sora',system-ui,sans-serif;--font-body:'Albert Sans',system-ui,sans-serif;--font-mono:'JetBrains Mono',ui-monospace,monospace}html,body{background:var(--background);color:var(--text)}body{font-family:var(--font-body);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}h1,h2,h3{font-family:var(--font-heading);font-weight:600;letter-spacing:-0.01em;text-wrap:balance}p{text-wrap:pretty}.ss-tool{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);color:var(--text)}.ss-tool-part+.ss-tool-part{border-top:0}.ss-drop,.ss-dropzone{background:var(--surface-2);border:2px dashed var(--line);border-radius:var(--radius-sm)}.ss-dropzoney:hover,.ss-drop:hover,.ss-drop.is-dragover{background:#33201F;border-color:var(--accent)}.ss-field-control input,.ss-field-control select,.ss-field-control textarea{background:var(--surface-2);border:2px solid #7E4250;border-radius:var(--radius-ctl);color:var(--text);min-height:46px;font:inherit;padding:10px 12px}.ss-field-control input:hover,.ss-field-control select:hover{border-color:var(--accent)}.ss-field-control input:focus-visible,.ss-field-control select:focus-visible,.ss-field-control textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.ss-primary{min-height:52px;background:var(--accent);color:var(--on-accent);border:2px solid var(--accent);border-radius:var(--radius-ctl);font-weight:700;font-family:var(--font-heading)}.ss-primary:hover{background:var(--accent-press);border-color:var(--accent-press)}.ss-primary:active{transform:scale(0.98);background:#D89F12}.ss-primary[aria-disabled='true']{background:#7A5A16;border-color:#7A5A16;color:#E8DCC0;cursor:not-allowed}.ss-secondary{min-height:46px;background:var(--surface-2);border:2px solid var(--line);border-radius:var(--radius-ctl);color:var(--text);font-weight:600}.ss-secondary:hover{background:#33201F;border-color:var(--accent)}.cue{background:var(--surface-2);border-radius:var(--radius-sm);padding:12px 14px;display:grid;gap:4px;grid-template-columns:auto 1fr;align-items:start}.cue .tc{font-family:var(--font-mono);font-size:13px;color:var(--text-dim);font-variant-numeric:tabular-nums}.cue .l1{color:var(--text)}.cue .l2{color:var(--accent)}.cue.is-current{background:var(--accent);color:var(--on-accent)}.cue.is-current .tc{color:#4A3208}.cue.is-current .l2{color:var(--on-accent)}.cue.is-unpaired{border:2px dashed #7E4250}.cue .flag{font-family:var(--font-heading);font-size:13px;font-weight:600;color:var(--text-dim)}.ow-band{background:var(--surface-3);border-radius:var(--radius);padding:24px}.ss-faq details{border:0}.ss-faq summary{min-height:48px;font-family:var(--font-heading);font-weight:600;cursor:pointer}.closing{background:var(--surface-3);border-radius:var(--radius);padding:28px}.closing a{color:var(--accent);text-underline-offset:3px}.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}",
-  "qualityData": {"cloudUploads":false,"retentionDays":0,"donation":false},
+  "qualityData": {
+    "cloudUploads": false,
+    "retentionDays": 0,
+    "donation": false
+  },
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "contact-message",
-    "merge-dual-subtitles"
+    "executableCapabilityIds": [
+      "contact-message",
+      "merge-dual-subtitles"
+    ],
+    "authE2E": true,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Sora:wght@400;700&display=swap"
   ],
-  "authE2E": true,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Sora:wght@400;700&display=swap"],
   "ogImage": "/images/evening-screening.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Tool",
-    "links": [
-      {
-        "label": "Dual Subtitles",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      }
-    ]
-  },
-  {
-    "title": "Support",
-    "links": [
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      },
-      {
-        "label": "Refund policy",
-        "href": "/refund/"
-      }
-    ]
-  },
-  {
-    "title": "Legal",
-    "links": [
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      },
-      {
-        "label": "Cookies",
-        "href": "/cookies/"
-      }
-    ]
+    {
+      "title": "Tool",
+      "links": [
+        {
+          "label": "Dual Subtitles",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Support",
+      "links": [
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Refund policy",
+          "href": "/refund/"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookies",
+          "href": "/cookies/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Dual Subtitles is an independent tool, not affiliated with any streaming service, media player or subtitle library. The merge runs in your browser and your video never leaves your device; only the paid cloud translation sends a subtitle file to our server.",
+  "analyticsTags": {
+    "ga4": "G-GC44DHHC9M",
+    "clarity": "101fbq7zlrf",
+    "gtm": "GTM-TBDMC5CM",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "dualsubtitles.online"
+    }
   }
-],
-  "footerNote": "Dual Subtitles is an independent tool, not affiliated with any streaming service, media player or subtitle library. The merge runs in your browser and your video never leaves your device; only the paid cloud translation sends a subtitle file to our server."
 }

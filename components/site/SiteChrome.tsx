@@ -29,10 +29,12 @@ export function SiteHeader({ config, currentPath, strings }: ChromeProps) {
   const [open, setOpen] = useState(false);
   const path = normalizePath(currentPath || pathname);
   const nav = config.nav;
-  const links = Array.isArray(nav) && nav.length ? nav : [
+  const allLinks = Array.isArray(nav) && nav.length ? nav : [
     { label: "Dual Subtitles", href: "/" },
     { label: "Pricing", href: "/pricing/" },
   ];
+  // The brand link already opens Home; a nav entry for "/" would repeat it on the row.
+  const links = allLinks.filter((link) => link.href !== "/" && link.href !== "");
   const brand = brandName(config);
   const menuLabel = strings?.menu ?? "Menu";
   const closeLabel = strings?.closeMenu ?? "Close menu";

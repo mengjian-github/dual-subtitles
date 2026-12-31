@@ -17,7 +17,7 @@
   ],
   "sections": [
     {
-      "id": "tool",
+      "id": "add-files",
       "title": "Add a video and your subtitles",
       "body": "Everything starts from the files you drop in. The panel takes all of them in one go and reads the order you gave them.",
       "items": [

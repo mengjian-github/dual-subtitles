@@ -193,6 +193,7 @@ main p a,main li a,main dd a,main td a{text-decoration:underline;text-underline-
 /* Sections below the tool */
 .ds-main{display:block}
 .ds-section{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:36px 0 0}
+.ds-wrap > .ds-section,.ds-home-body .ds-section,.ds-compare > .ds-section,.ds-compare .ds-pricing-head{width:auto;max-width:none;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 .ds-section h2{font-size:clamp(22px,2.4vw,28px);line-height:1.25;margin:0 0 14px}
 .ds-section h3{font-size:18px;margin:0 0 6px}
 .ds-prose{max-width:70ch}

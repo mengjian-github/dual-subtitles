@@ -251,6 +251,52 @@ export async function handleContact(request, env) {
 
 // ---- Analytics events -------------------------------------------------------
 const PRIVATE_EVENT_KEYS = new Set(["sid", "attempt_id", "checkout_ref", "checkout_id", "session_id", "email"]);
+const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
+const SERVER_ONLY_EVENTS = new Set([
+  "checkout_started",
+  "checkout_completed",
+  "checkout_error",
+  "checkout_expired",
+  "payment_failed",
+  "purchase",
+  "refund",
+  "paid_task",
+  "trial_task",
+]);
+
+const eventRate = new Map();
+const EVENT_RATE_WINDOW_MS = 60_000;
+const EVENT_RATE_MAX = 120;
+
+export function newEventId(prefix) {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return prefix + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Server-side events (verified purchase, refund, checkout_started) use evs_ ids.
+export async function insertServerEvent(env, name, props) {
+  if (!env || !env.DB || typeof name !== "string" || !EVENT_NAME_RE.test(name)) return false;
+  const payload = {};
+  if (props && typeof props === "object") {
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined || typeof v === "function") continue;
+      payload[k] = v;
+    }
+  }
+  if (env.SHIPSITE_EVENT_VERSION) payload.site_version_id = env.SHIPSITE_EVENT_VERSION;
+  try {
+    await env.DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, '/', ?, ?, '') ON CONFLICT(id) DO NOTHING"
+    )
+      .bind(newEventId("evs_"), name, JSON.stringify(payload), new Date().toISOString())
+      .run();
+    return true;
+  } catch (err) {
+    console.error("event_store_failed", err && err.message);
+    return false;
+  }
+}
 
 export async function handleEvents(request, env) {
   const body = await readJson(request);
@@ -258,9 +304,27 @@ export async function handleEvents(request, env) {
     return json(400, { ok: false, error: "invalid_event" });
   }
   const name = body.name.slice(0, 80);
-  if (name === "trial_task") return json(400, { ok: false, error: "rejected_event" });
+  if (!EVENT_NAME_RE.test(name)) return json(400, { ok: false, error: "invalid_event" });
+  if (SERVER_ONLY_EVENTS.has(name)) return json(400, { ok: false, error: "rejected_event" });
+
+  const visitor = request.headers.get("x-shipsite-qa-visit") || request.headers.get("cf-connecting-ip") || "";
+  if (visitor) {
+    const now = Date.now();
+    const entry = eventRate.get(visitor);
+    if (!entry || now - entry.start > EVENT_RATE_WINDOW_MS) {
+      eventRate.set(visitor, { start: now, count: 1 });
+    } else if (++entry.count > EVENT_RATE_MAX) {
+      return json(429, { ok: false, error: "rate_limited" }, { "Retry-After": "60" });
+    }
+    if (eventRate.size > 5000) {
+      for (const [key, value] of eventRate) {
+        if (now - value.start > EVENT_RATE_WINDOW_MS) eventRate.delete(key);
+      }
+    }
+  }
+
   const path = typeof body.path === "string" ? body.path.slice(0, 300) : "";
-  // Aggregate mode: never retain session or attempt identifiers.
+  // Aggregate mode: never retain session or attempt identifiers (sid stays empty).
   const props = {};
   if (body.props && typeof body.props === "object" && !Array.isArray(body.props)) {
     for (const [k, v] of Object.entries(body.props)) {
@@ -272,8 +336,11 @@ export async function handleEvents(request, env) {
   if (env.SHIPSITE_EVENT_VERSION) props.site_version_id = env.SHIPSITE_EVENT_VERSION;
   if (env.DB) {
     try {
-      await env.DB.prepare("INSERT INTO shipsite_events (name, path, props, created_at_ms) VALUES (?, ?, ?, ?)")
-        .bind(name, path, JSON.stringify(props), Date.now()).run();
+      await env.DB.prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, '')"
+      )
+        .bind(newEventId("evt_"), name, path, JSON.stringify(props), new Date().toISOString())
+        .run();
     } catch (err) {
       console.error("event_store_failed", err && err.message);
     }

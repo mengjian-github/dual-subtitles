@@ -212,6 +212,7 @@ function DropZone({ field, title, hint, accept, file, chooseLabel, replaceLabel,
         type="file"
         name={field}
         data-field={field}
+        data-tool-input={field}
         accept={accept}
         aria-labelledby={`${inputId}-label`}
         onChange={(event) => {
@@ -723,6 +724,7 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
               ref={videoInputRef}
               id="ds-video"
               name="video"
+              data-tool-input="video"
               type="file"
               accept="video/mp4,video/webm,video/ogg"
               onChange={(event) => {

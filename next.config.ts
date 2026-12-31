@@ -15,7 +15,11 @@ function pricingRoute() {
 }
 
 const nextConfig: NextConfig = {
-  env: { SHIPSITE_PRICING_ROUTE: pricingRoute() },
+  env: {
+    SHIPSITE_PRICING_ROUTE: pricingRoute(),
+    // Inline the build environment so client code can gate production-only tags.
+    NEXT_PUBLIC_BUILD_ENV: process.env.NEXT_PUBLIC_BUILD_ENV ?? "",
+  },
   output: "export",
   distDir: "dist",
   // Route contracts and canonical URLs are normalized to a trailing slash by

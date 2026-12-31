@@ -10,7 +10,54 @@ import {
   newId,
   siteOrigin,
   cookieValue,
+  insertServerEvent,
 } from "./core.mjs";
+
+// ---- Event helpers ----------------------------------------------------------
+function tierOf(orderTier) {
+  return String(orderTier || "").startsWith("studio") ? "studio" : "pro";
+}
+
+async function orderIdDigest(opaque) {
+  const value = String(opaque || "");
+  if (!value) return "";
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    let bin = "";
+    for (const b of new Uint8Array(digest)) bin += String.fromCharCode(b);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  } catch {
+    return "";
+  }
+}
+
+function funnelParams(url) {
+  const take = (key, max) => {
+    const v = (url.searchParams.get(key) || "").trim();
+    return /^[A-Za-z0-9._-]{1,80}$/.test(v) ? v.slice(0, max) : "";
+  };
+  const out = {};
+  const offer = take("offer", 64);
+  const variant = take("variant", 64);
+  const moment = take("moment", 64);
+  const ref = take("ref", 80);
+  if (offer) out.offer = offer;
+  if (variant) out.variant = variant;
+  if (moment) out.moment = moment;
+  if (ref) out.ref = ref;
+  return out;
+}
+
+async function recordCheckoutError(env, reason, pay, request) {
+  if (!env.DB) return;
+  const props = { reason };
+  if (pay.mode !== "live" || env.SHIPSITE_ENVIRONMENT !== "production") props.test = true;
+  if (request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit")) {
+    props.test = true;
+    props.probe = 1;
+  }
+  await insertServerEvent(env, "checkout_error", props);
+}
 
 // ---- Signed-in buyer binding ------------------------------------------------
 // The platform auth kit stores sessions as shipsite_sessions(token_hash=sha256(token)).
@@ -40,9 +87,13 @@ export async function handleCheckout(request, env) {
   const url = new URL(request.url);
   const planId = (url.searchParams.get("plan") || "").trim();
   const plan = CHECKOUT_PLANS[planId];
-  if (!plan) return json(400, { ok: false, error: "unknown_plan" });
+  if (!plan) {
+    await recordCheckoutError(env, "invalid_plan", paymentEnv(env), request);
+    return json(400, { ok: false, error: "unknown_plan" });
+  }
   const pay = paymentEnv(env);
   if (!pay.secret || pay.provider !== "stripe") {
+    await recordCheckoutError(env, "not_configured", pay, request);
     return htmlPage(
       503,
       "Checkout is not available",
@@ -59,12 +110,15 @@ export async function handleCheckout(request, env) {
   const tier = TIERS[plan.tier];
   const isIntro = plan.tier === "pro" && plan.period === "monthly" && plan.introAmountCents;
   const accountId = await sessionAccountId(request, env);
+  const funnel = funnelParams(url);
   const meta = {
     shipsite_project_id: env.SHIPSITE_PROJECT_ID || "",
     shipsite_tier_id: planId,
     shipsite_order_id: orderId,
     order_id: orderId,
   };
+  if (funnel.offer) meta.shipsite_offer = funnel.offer;
+  else if (isIntro) meta.shipsite_offer = "pro-intro";
   const productName = `${tier.name} (${plan.period === "yearly" ? "yearly" : "monthly"}) – Dual Subtitles`;
   const params = {
     mode: "subscription",
@@ -102,6 +156,7 @@ export async function handleCheckout(request, env) {
   const session = await stripe(pay.secret, "POST", "checkout/sessions", params);
   if (!session.ok || !session.data?.id || !session.data?.url) {
     console.error("checkout_create_failed", session.status, session.data?.error?.message);
+    await recordCheckoutError(env, "provider_error", pay, request);
     return htmlPage(
       502,
       "Checkout could not start",
@@ -119,14 +174,35 @@ export async function handleCheckout(request, env) {
   } catch (err) {
     console.error("order_store_failed", err && err.message);
   }
+  const startedProps = {
+    plan_id: planId,
+    provider: "stripe",
+    order_id: await orderIdDigest(session.data.id),
+  };
+  if (funnel.offer) startedProps.offer_id = funnel.offer;
+  if (funnel.variant) startedProps.variant = funnel.variant;
+  if (funnel.moment) startedProps.moment = funnel.moment;
+  if (funnel.ref) startedProps.ref = funnel.ref;
+  if (
+    pay.mode !== "live" ||
+    env.SHIPSITE_ENVIRONMENT !== "production" ||
+    request.headers.get("x-shipsite-probe") === "1" ||
+    request.headers.get("x-shipsite-qa-visit")
+  ) {
+    startedProps.test = true;
+  }
+  if (request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit")) {
+    startedProps.probe = 1;
+  }
+  await insertServerEvent(env, "checkout_started", startedProps);
   return new Response(null, { status: 303, headers: { Location: session.data.url, "Cache-Control": "no-store" } });
 }
 
 export async function grantOrder(env, order, verified) {
   const now = Date.now();
   try {
-    await env.DB.prepare(
-      "UPDATE orders SET status = 'paid', provider_subscription_id = ?, provider_customer_id = ?, updated_at_ms = ? WHERE id = ?"
+    const res = await env.DB.prepare(
+      "UPDATE orders SET status = 'paid', provider_subscription_id = ?, provider_customer_id = ?, updated_at_ms = ? WHERE id = ? AND status != 'paid'"
     )
       .bind(verified.subscriptionId || null, verified.customerId || null, now, order.id)
       .run();
@@ -136,6 +212,24 @@ export async function grantOrder(env, order, verified) {
     )
       .bind(ownerKey, order.tier, order.period, verified.subscriptionId || null, verified.customerId || null, now)
       .run();
+    const changed = typeof res?.meta?.changes === "number" ? res.meta.changes : 0;
+    if (changed > 0) {
+      const amountUsd =
+        typeof verified.amountUsd === "number" && Number.isFinite(verified.amountUsd)
+          ? Math.round(verified.amountUsd * 100) / 100
+          : typeof order.amount_cents === "number"
+            ? order.amount_cents / 100
+            : 0;
+      const props = {
+        plan: tierOf(order.tier),
+        amount_usd: amountUsd,
+        provider: "stripe",
+        order_id: await orderIdDigest(order.provider_session_id || verified.sessionId || ""),
+      };
+      if (verified.offer) props.offer = verified.offer;
+      if (order.mode !== "live") props.test = true;
+      await insertServerEvent(env, "purchase", props);
+    }
   } catch (err) {
     console.error("grant_failed", err && err.message);
   }
@@ -168,7 +262,13 @@ export async function handleReturn(request, env) {
   const paid =
     s.payment_status === "paid" || s.payment_status === "no_payment_required" || s.status === "complete";
   if (order && paid && order.status !== "paid") {
-    await grantOrder(env, order, { subscriptionId: s.subscription || null, customerId: s.customer || null });
+    await grantOrder(env, order, {
+      subscriptionId: s.subscription || null,
+      customerId: s.customer || null,
+      sessionId: s.id || sessionId,
+      amountUsd: typeof s.amount_total === "number" ? s.amount_total / 100 : undefined,
+      offer: meta.shipsite_offer || undefined,
+    });
   }
   const tier = order?.tier || meta.shipsite_tier_id || "";
   const target = tier ? `${origin}/?paid=1&plan=${encodeURIComponent(tier)}` : `${origin}/?paid=1`;
@@ -214,11 +314,47 @@ export async function handleWebhook(request, env) {
     if (event.type === "checkout.session.completed") {
       const order = await env.DB.prepare("SELECT * FROM orders WHERE provider_session_id = ?").bind(obj.id).first();
       if (order && order.status !== "paid") {
-        await grantOrder(env, order, { subscriptionId: obj.subscription || null, customerId: obj.customer || null });
+        await grantOrder(env, order, {
+          subscriptionId: obj.subscription || null,
+          customerId: obj.customer || null,
+          sessionId: obj.id,
+          amountUsd: typeof obj.amount_total === "number" ? obj.amount_total / 100 : undefined,
+          offer: obj.metadata?.shipsite_offer || undefined,
+        });
       }
     } else if (event.type === "charge.refunded" && (obj.metadata?.order_id || obj.metadata?.shipsite_order_id)) {
+      const orderId = obj.metadata.order_id || obj.metadata.shipsite_order_id;
+      const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(orderId).first();
       await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at_ms = ? WHERE id = ?")
-        .bind(Date.now(), obj.metadata.order_id || obj.metadata.shipsite_order_id).run();
+        .bind(Date.now(), orderId).run();
+      if (order) {
+        const list =
+          Array.isArray(obj.refunds?.data) && obj.refunds.data.length
+            ? obj.refunds.data
+            : [{ id: obj.id, amount: obj.amount_refunded }];
+        for (const r of list) {
+          const refundId = r && r.id ? String(r.id) : "";
+          if (!refundId) continue;
+          const key = `refund:${refundId}`;
+          const seenRefund = await env.DB.prepare("SELECT event_id FROM processed_events WHERE event_id = ?").bind(key).first();
+          if (seenRefund) continue;
+          await env.DB.prepare("INSERT OR IGNORE INTO processed_events (event_id, type, processed_at_ms) VALUES (?, 'refund', ?)")
+            .bind(key, Date.now()).run();
+          const refundProps = {
+            plan: tierOf(order.tier),
+            amount_usd:
+              typeof r.amount === "number"
+                ? r.amount / 100
+                : typeof obj.amount_refunded === "number"
+                  ? obj.amount_refunded / 100
+                  : 0,
+            provider: "stripe",
+            order_id: await orderIdDigest(order.provider_session_id || ""),
+          };
+          if (order.mode !== "live") refundProps.test = true;
+          await insertServerEvent(env, "refund", refundProps);
+        }
+      }
     } else if (event.type === "customer.subscription.deleted") {
       await env.DB.prepare("UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?")
         .bind(Date.now(), obj.id).run();

@@ -197,6 +197,19 @@ async function retainedStyle(request, response, env, ctx) {
 }
 
 import { handleSiteApi } from "./backend/api.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/pay.mjs";
+
+function finalizeApiResponse(apiResponse, env) {
+  const apiHeaders = new Headers(apiResponse.headers);
+  apiHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+  apiHeaders.set("X-Content-Type-Options", "nosniff");
+  if (env.SHIPSITE_ENVIRONMENT === "production") apiHeaders.set("X-Frame-Options", "DENY");
+  if (env.SHIPSITE_ENVIRONMENT !== "production") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
+  if (env.CF_VERSION_METADATA?.id) apiHeaders.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
+  return new Response(apiResponse.body, { status: apiResponse.status, statusText: apiResponse.statusText, headers: apiHeaders });
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -205,15 +218,16 @@ export default {
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
     const pathname = new URL(request.url).pathname;
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return finalizeApiResponse(authResponse, env);
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return finalizeApiResponse(relayResponse, env);
     if (pathname === "/api" || pathname.startsWith("/api/")) {
       const apiResponse = await handleSiteApi(request, env, ctx);
-      const apiHeaders = new Headers(apiResponse.headers);
-      apiHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
-      apiHeaders.set("X-Content-Type-Options", "nosniff");
-      if (env.SHIPSITE_ENVIRONMENT === "production") apiHeaders.set("X-Frame-Options", "DENY");
-      if (env.SHIPSITE_ENVIRONMENT !== "production") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
-      if (env.CF_VERSION_METADATA?.id) apiHeaders.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
-      return new Response(apiResponse.body, { status: apiResponse.status, statusText: apiResponse.statusText, headers: apiHeaders });
+      return finalizeApiResponse(apiResponse, env);
     }
     const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
     const headers = new Headers(response.headers);

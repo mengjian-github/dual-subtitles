@@ -277,12 +277,111 @@ export async function handleCloudTranslate(request, env) {
 }
 
 // ---- Auth fallbacks (used when the sign-in broker is not bound) -------------
-export function authFallback(request, env) {
-  const p = new URL(request.url).pathname;
-  if (p === "/api/auth/me") return json(401, { signedIn: false });
-  if (p === "/api/auth/logout") {
-    return new Response(null, { status: 303, headers: { Location: "/", "Cache-Control": "no-store" } });
+// Reads the same shipsite_sessions table the shipsite-auth module writes:
+// (id, token_hash = SHA-256 hex of the shipsite_session cookie token,
+//  user_sub, user_email, expires_at ISO).
+async function sessionTokenHash(request) {
+  const token = cookieValue(request, "shipsite_session");
+  if (!token || !/^[A-Za-z0-9_-]{16,256}$/.test(token)) return "";
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return "";
   }
-  if (p === "/api/auth/config" || p === "/api/auth/status") return json(200, { signedIn: false, google: false });
+}
+
+function expiryMs(raw) {
+  if (typeof raw === "number") return raw < 1e12 ? raw * 1000 : raw;
+  const parsed = Date.parse(String(raw || ""));
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
+function isFetchRequest(request) {
+  const xrw = (request.headers.get("X-Requested-With") || "").toLowerCase();
+  if (xrw === "fetch" || xrw === "xmlhttprequest") return true;
+  const accept = (request.headers.get("Accept") || "").toLowerCase();
+  return !accept.includes("text/html") && accept.includes("application/json");
+}
+
+function planFromTier(tier) {
+  const t = String(tier || "").trim().toLowerCase();
+  if (!t) return "free";
+  if (t.startsWith("pro")) return "pro";
+  if (t.startsWith("studio")) return "studio";
+  return t;
+}
+
+async function lookupSessionPlan(env, userSub, userEmail) {
+  if (!env.DB) return { plan: "free", subscription: false };
+  const ids = [String(userSub || ""), String(userEmail || "")].filter(Boolean);
+  for (const id of ids) {
+    try {
+      const row = await env.DB.prepare(
+        "SELECT tier FROM subscriptions WHERE account_id = ? AND status = 'active' ORDER BY updated_at_ms DESC LIMIT 1"
+      ).bind(id).first();
+      if (row && row.tier) return { plan: planFromTier(row.tier), subscription: true };
+    } catch { /* table optional */ }
+  }
+  return { plan: "free", subscription: false };
+}
+
+function clearSessionCookies(headers) {
+  const expired = (name, httpOnly) =>
+    `${name}=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; SameSite=Lax${httpOnly ? "; HttpOnly" : ""}`;
+  headers.append("Set-Cookie", expired("shipsite_session", true));
+  headers.append("Set-Cookie", expired("shipsite_session_hint", false));
+}
+
+export async function authFallback(request, env) {
+  const p = new URL(request.url).pathname;
+  if (p === "/api/auth/me") {
+    const hash = await sessionTokenHash(request);
+    if (!hash || !env.DB) return json(401, { signedIn: false });
+    let row = null;
+    try {
+      row = await env.DB.prepare("SELECT * FROM shipsite_sessions WHERE token_hash = ? LIMIT 1").bind(hash).first();
+    } catch {
+      row = null;
+    }
+    const exp = row ? expiryMs(row.expires_at) : NaN;
+    if (!row || !Number.isFinite(exp) || exp <= Date.now()) return json(401, { signedIn: false });
+    const email = String(row.user_email || "");
+    const name = row.user_name || row.name || null;
+    const picture = row.user_picture || row.picture || null;
+    const { plan, subscription } = await lookupSessionPlan(env, row.user_sub, email);
+    return json(200, {
+      signedIn: true,
+      user: { email, name, picture },
+      plan,
+      subscription,
+    });
+  }
+  if (p === "/api/auth/logout") {
+    const hash = await sessionTokenHash(request);
+    if (hash && env.DB) {
+      try {
+        await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(hash).run();
+      } catch { /* best effort */ }
+    }
+    const headers = new Headers({ "Cache-Control": "no-store" });
+    clearSessionCookies(headers);
+    if (isFetchRequest(request)) {
+      headers.set("Content-Type", "application/json; charset=utf-8");
+      return new Response(JSON.stringify({ ok: true, signedIn: false }), { status: 200, headers });
+    }
+    headers.set("Location", "/");
+    return new Response(null, { status: 303, headers });
+  }
+  if (p === "/api/auth/config" || p === "/api/auth/status") {
+    return json(200, { signedIn: false, google: false, sign_in_ready: false });
+  }
+  if (p === "/api/auth/google/start" || p === "/api/auth/google/callback") {
+    // No sign-in provider is configured on this site: say so plainly instead of
+    // sending the visitor to a dead link.
+    if (isFetchRequest(request)) return json(409, { ok: false, error: "sign_in_unavailable", sign_in_ready: false });
+    const headers = new Headers({ Location: "/?signin=unavailable", "Cache-Control": "no-store" });
+    return new Response(null, { status: 303, headers });
+  }
   return json(404, { ok: false, error: "not_found" });
 }

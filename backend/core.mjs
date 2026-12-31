@@ -116,12 +116,17 @@ export const OFFERS = {
 export function paymentEnv(env) {
   const production = env.SHIPSITE_ENVIRONMENT === "production";
   const provider = String(env.PAYMENT_PROVIDER || "stripe").toLowerCase();
+  // Test and live credentials stay in their own environment: preview accepts
+  // only a test key, production accepts only a live key, and webhook secrets
+  // never cross over.
+  const liveSecret = env.PAYMENT_SECRET_KEY || env.PAYMENT_LIVE_SECRET_KEY || "";
+  const testSecret = env.PAYMENT_TEST_SECRET_KEY || "";
   const secret = production
-    ? env.PAYMENT_SECRET_KEY || env.PAYMENT_LIVE_SECRET_KEY || ""
-    : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY || "";
-  const webhookSecret = production
-    ? env.PAYMENT_WEBHOOK_SECRET || env.PAYMENT_LIVE_WEBHOOK_SECRET || ""
-    : env.PAYMENT_TEST_WEBHOOK_SECRET || env.PAYMENT_WEBHOOK_SECRET || "";
+    ? /^(sk|rk)_live_/.test(String(liveSecret)) ? liveSecret : ""
+    : /^(sk|rk)_test_/.test(String(testSecret)) ? testSecret : "";
+  const liveWebhook = env.PAYMENT_WEBHOOK_SECRET || env.PAYMENT_LIVE_WEBHOOK_SECRET || "";
+  const testWebhook = env.PAYMENT_TEST_WEBHOOK_SECRET || "";
+  const webhookSecret = production ? liveWebhook : testWebhook;
   const mode = /^(sk|rk)_live_/.test(String(secret)) ? "live" : secret ? "test" : "setup";
   return { production, provider, secret, webhookSecret, mode };
 }

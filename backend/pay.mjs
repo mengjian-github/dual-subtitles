@@ -63,6 +63,7 @@ export async function handleCheckout(request, env) {
     shipsite_project_id: env.SHIPSITE_PROJECT_ID || "",
     shipsite_tier_id: planId,
     shipsite_order_id: orderId,
+    order_id: orderId,
   };
   const productName = `${tier.name} (${plan.period === "yearly" ? "yearly" : "monthly"}) – Dual Subtitles`;
   const params = {
@@ -215,9 +216,9 @@ export async function handleWebhook(request, env) {
       if (order && order.status !== "paid") {
         await grantOrder(env, order, { subscriptionId: obj.subscription || null, customerId: obj.customer || null });
       }
-    } else if (event.type === "charge.refunded" && obj.metadata?.shipsite_order_id) {
+    } else if (event.type === "charge.refunded" && (obj.metadata?.order_id || obj.metadata?.shipsite_order_id)) {
       await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at_ms = ? WHERE id = ?")
-        .bind(Date.now(), obj.metadata.shipsite_order_id).run();
+        .bind(Date.now(), obj.metadata.order_id || obj.metadata.shipsite_order_id).run();
     } else if (event.type === "customer.subscription.deleted") {
       await env.DB.prepare("UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?")
         .bind(Date.now(), obj.id).run();

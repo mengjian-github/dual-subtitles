@@ -22,6 +22,12 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-c2854dae-1e9-dual-subtitles.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_c2854dae-1e9"
+PAYMENT_PROVIDER = "stripe"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dualsubtitles-online-preview"
+database_id = "0f3d5786-92b9-4e14-8bc4-0477bd359fc3"
 
 [env.preview]
 name = "dualsubtitles-online-preview"
@@ -43,6 +49,12 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-c2854dae-1e9-dual-subtitles.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_c2854dae-1e9"
+PAYMENT_PROVIDER = "stripe"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "dualsubtitles-online-preview"
+database_id = "0f3d5786-92b9-4e14-8bc4-0477bd359fc3"
 
 [env.production]
 name = "dualsubtitles-online"
@@ -64,3 +76,9 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-c2854dae-1e9-dual-subtitles.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_c2854dae-1e9"
+PAYMENT_PROVIDER = "stripe"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "dualsubtitles-online-prod"
+database_id = "28fbefcf-015e-40f1-ae9b-5bfda8cee35d"

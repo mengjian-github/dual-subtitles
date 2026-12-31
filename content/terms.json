@@ -1,0 +1,61 @@
+{
+  "title": "Terms of Use – Dual Subtitles",
+  "description": "The rules for using Dual Subtitles: what the tool does, what you may use it for, what the paid plans cover, and where our liability ends.",
+  "h1": "Dual Subtitles terms of use",
+  "heroText": "These terms cover your use of Dual Subtitles, the free tool and the paid plans, on dualsubtitles.online. Using the site means you accept them.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "using-the-tool",
+      "title": "Using the tool",
+      "body": "The free tool merges two SRT or VTT files and translates on your device; the paid plans add cloud-translated files with a stronger model. You need the rights to the files you bring, and you are responsible for how you use the result.",
+      "items": [
+        {
+          "title": "What you bring",
+          "body": "Subtitle files and video you own or may use."
+        },
+        {
+          "title": "What you get",
+          "body": "Bilingual SRT or VTT files, plus ASS export on the paid plans."
+        },
+        {
+          "title": "What we keep",
+          "body": "Our [privacy policy](/privacy/) states exactly this."
+        }
+      ]
+    },
+    {
+      "id": "paid-plans",
+      "title": "Paid plans",
+      "body": "Prices, allowances and the billing period are shown on the [pricing page](/pricing/). Each plan renews at the same price until you cancel; cancelling stops the next charge, and what you have paid for stays yours until that period ends. The [refund policy](/refund/) sets out refunds.",
+      "items": [
+        {
+          "title": "Renewal",
+          "body": "Automatic at the plan's current price unless you cancel."
+        },
+        {
+          "title": "Cancelling",
+          "body": "Any time, before the next charge."
+        },
+        {
+          "title": "Refunds",
+          "body": "Per the refund policy, reached from the pricing page."
+        }
+      ]
+    },
+    {
+      "id": "limits-and-law",
+      "title": "Limits and the law",
+      "body": "The service is offered as it stands, with no guarantee that any file will translate without error. To the extent the law allows, we are not liable for lost data or lost files. The paid plans are for personal and business use by the buyer, not for resale of the service itself."
+    },
+    {
+      "id": "independence",
+      "title": "Independence",
+      "body": "Dual Subtitles is an independent site run by its owner. It is not affiliated with, endorsed by or sponsored by any streaming service, video editor, subtitle tool or publisher whose name appears on these pages."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

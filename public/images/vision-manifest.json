@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-31T06:39:28.388Z",
+  "assets": {
+    "/images/evening-screening.png": {
+      "path": "/images/evening-screening.png",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "A person in a red hoodie seen from behind sits on a dark green sofa holding a stringed instrument, facing an open laptop on a low table displaying a video. A red patterned rug covers the background.",
+      "subjectTags": [
+        "person",
+        "red hoodie",
+        "laptop",
+        "video",
+        "stringed instrument",
+        "rug"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background",
+        "hero-subject"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-31T06:39:28.388Z",
+      "sourceEtag": "c0f62ebc2aaac76415a477aebdae9dba"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-31T06:39:28.388Z"
+  }
+}

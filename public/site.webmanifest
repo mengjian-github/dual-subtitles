@@ -1,0 +1,16 @@
+{
+  "name": "Dual Subtitles",
+  "short_name": "Dual Subtitles",
+  "description": "Drop a local video and one or two SRT/VTT files, see two subtitle lines in sync, fix timing and wording, then export a bilingual SRT or VTT. Single files are free.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#6b1226",
+  "theme_color": "#6b1226",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

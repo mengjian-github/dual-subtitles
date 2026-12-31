@@ -223,5 +223,38 @@ a{color:var(--text)}
   .ds-hero,.ds-section,.ds-footer,.ds-header,.ds-plans,.ds-compare,.ds-legal,.ds-contact,.ds-pricing-head{width:calc(100% - 28px)}
   .ds-downloads .ss-primary,.ds-downloads .ss-secondary{flex:1 1 100%}
 }
+/* Plan period sets: one Free card shared, both paid sets in the HTML */
+.ds-plan-set{display:contents}
+.ds-plan-set[hidden]{display:none}
+.ds-plan-was s{color:var(--text-dim);text-decoration:line-through}
+.ds-plan-save{font-size:13px;font-weight:600;color:var(--accent)}
+.ds-visually-plain{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Result timeline and caption preview */
+.ds-timeline{margin:12px 0 8px}
+.ds-timeline-track{position:relative;height:34px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.ds-timeline-cue{position:absolute;top:8px;height:18px;background:rgba(255,255,255,.55);border-radius:2px}
+.ds-timeline-cue.is-unpaired{background:rgba(255,197,61,.55)}
+.ds-timeline-head{position:absolute;top:0;bottom:0;width:2px;background:var(--accent)}
+.ds-timeline-ticks{position:relative;height:18px;margin-top:2px}
+.ds-timeline-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:var(--text-dim);font-family:var(--font-mono)}
+.ds-caption{position:relative;padding:10px 12px;border-radius:10px;background:#120E0E;color:#fff;font-weight:600;text-align:center;line-height:1.35;min-height:58px;display:grid;align-content:end;gap:2px}
+.ds-caption .tc{font-family:var(--font-mono);font-size:11px;color:var(--accent);justify-self:end}
+.ds-caption .l1{font-size:18px}
+.ds-caption .l2{font-size:15px;color:#F3E7C9}
+.ds-caption.ds-preview-small .l1{font-size:15px}
+.ds-caption.ds-preview-small .l2{font-size:13px}
+.ds-caption.ds-preview-large .l1{font-size:22px}
+.ds-caption.ds-preview-large .l2{font-size:18px}
+.ds-caption.ds-tone-white{color:#fff}
+.ds-caption.ds-tone-white .l2{color:#F3E7C9}
+.ds-caption.ds-tone-yellow{color:var(--accent)}
+.ds-caption.ds-tone-yellow .l2{color:#FFE9A8}
+.ds-caption.ds-tone-soft{color:#F7E9D2}
+.ds-caption.ds-tone-soft .l2{color:#D9C6A6}
+.ds-caption-empty{margin:0;font-size:14px;color:var(--text-dim);text-align:center}
+.ds-playbar{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.ds-scrub{flex:1 1 160px;min-width:0;accent-color:var(--accent)}
+
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 `;

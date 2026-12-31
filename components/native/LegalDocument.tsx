@@ -23,7 +23,7 @@ type LegalContent = {
 
 export type LegalDocumentProps = {
   config: SiteConfig;
-  route: string;
+  route: string | { path: string };
   content: PageContent;
   strings: UiStrings;
   children?: React.ReactNode;
@@ -40,7 +40,7 @@ export function LegalDocument({ config, route, content, strings, children }: Leg
       <a className="ss-skip" href="#main">
         {strings.skip}
       </a>
-      <SiteHeader config={config} currentPath={route} strings={strings} />
+      <SiteHeader config={config} currentPath={typeof route === "string" ? route : route.path} strings={strings} />
       <main id="main">
         <article className="ds-legal ds-wrap" aria-labelledby="doc-title">
           <p className="ds-kicker">{strings.legalLabel}</p>

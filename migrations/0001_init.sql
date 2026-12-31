@@ -17,17 +17,21 @@ CREATE TABLE IF NOT EXISTS shipsite_events (
 );
 CREATE INDEX IF NOT EXISTS shipsite_events_name_idx ON shipsite_events (name, created_at_ms);
 
-CREATE TABLE IF NOT EXISTS shipsite_sessions (
-  sid TEXT PRIMARY KEY,
+-- Auth tables (shipsite_sessions, shipsite_auth_identities, shipsite_auth_attempts)
+-- are created and owned by the platform auth kit (lib/shipsite-auth.mjs); never
+-- pre-create them here with a different shape.
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+  key TEXT PRIMARY KEY,
+  response TEXT NOT NULL,
   created_at_ms INTEGER NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS accounts (
-  id TEXT PRIMARY KEY,
-  email TEXT,
-  google_sub TEXT,
-  customer_id TEXT,
-  created_at_ms INTEGER NOT NULL
+CREATE TABLE IF NOT EXISTS shipsite_cloud_usage (
+  account_id TEXT NOT NULL,
+  period TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  updated_at_ms INTEGER NOT NULL,
+  PRIMARY KEY (account_id, period)
 );
 
 CREATE TABLE IF NOT EXISTS orders (
@@ -77,8 +81,4 @@ CREATE TABLE IF NOT EXISTS cloud_jobs (
 );
 CREATE INDEX IF NOT EXISTS cloud_jobs_account_idx ON cloud_jobs (account_id, created_at_ms);
 
-CREATE TABLE IF NOT EXISTS idempotency_keys (
-  key TEXT PRIMARY KEY,
-  response TEXT,
-  created_at_ms INTEGER NOT NULL
-);
+-- (idempotency_keys is created once above.)

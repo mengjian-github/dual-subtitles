@@ -4,12 +4,12 @@ import { useState } from "react";
 import type { NativePageProps } from "./registry";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
-import { ContentSections } from "./SectionBody";
+import { ContentTable, FaqList, SectionBlock, type ContentSection, type FaqItem } from "./SectionBody";
 import { renderRich } from "./rich";
 
 type Period = "monthly" | "yearly";
 
-type Plan = {
+type PaidPlan = {
   id: string;
   name: string;
   monthlyPrice: string;
@@ -26,25 +26,14 @@ type Plan = {
   featured?: boolean;
 };
 
-const PLANS: Plan[] = [
-  {
-    id: "free",
-    name: "Free",
-    monthlyPrice: "$0",
-    monthlySub: "Free forever, in your browser",
-    yearlyPrice: "$0",
-    yearlySub: "Free forever, in your browser",
-    monthlyTier: "",
-    yearlyTier: "",
-    monthlyOffer: "",
-    yearlyOffer: "",
-    features: [
-      "Merge two SRT or VTT files into bilingual subtitles",
-      "Preview on your own video",
-      "Translate on your device",
-      "One file per run, no sign-in",
-    ],
-  },
+const FREE_FEATURES = [
+  "Merge two SRT or VTT files into bilingual subtitles",
+  "Preview on your own video",
+  "Translate on your device",
+  "One file per run, no sign-in",
+];
+
+const PAID_PLANS: PaidPlan[] = [
   {
     id: "pro",
     name: "Pro",
@@ -100,16 +89,108 @@ export function PricingPage({ route, content, config }: NativePageProps) {
     (config as unknown as { language?: string }).language || "en",
   );
   const [period, setPeriod] = useState<Period>("monthly");
-  const sections = (Array.isArray(c.sections) ? c.sections : []) as {
-    id?: string;
-    title?: string;
-    body?: string;
-  }[];
-  const rest = sections.filter((s) => s.id !== "plans" && s.id !== "faq");
-  const faqSection = sections.filter((s) => s.id === "faq");
-  const plansSection = sections.find((s) => s.id === "plans");
+  const sections = (Array.isArray(c.sections) ? c.sections : []) as ContentSection[];
+  const faq = (Array.isArray(c.faq) ? c.faq : []) as FaqItem[];
   const h1 = c.h1 || "Dual Subtitles pricing";
   const path = (route as unknown as { path?: string })?.path || "/pricing/";
+
+  const freeCard = (
+    <article className="ds-plan" key="free" data-plan="free">
+      <h2>Free</h2>
+      <div className="ds-price">
+        <strong>$0</strong>
+        <span>forever</span>
+      </div>
+      <p className="ds-plan-terms">Free forever, in your browser. No sign-in needed.</p>
+      <ul>
+        {FREE_FEATURES.map((feature) => (
+          <li key={feature}>
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="ds-plan-cta">
+        <a className="ss-primary" href="/#tool">
+          Open the tool
+        </a>
+        <p className="ds-plan-note">No account, no card.</p>
+      </div>
+    </article>
+  );
+
+  const renderSet = (setPeriod: Period) => {
+    const isMonthly = setPeriod === "monthly";
+    return (
+      <div
+        key={setPeriod}
+        className={`ds-plan-set ds-plan-set-${setPeriod}`}
+        data-period={setPeriod}
+        hidden={period !== setPeriod}
+      >
+        {PAID_PLANS.map((plan) => {
+          const price = isMonthly ? plan.monthlyPrice : plan.yearlyPrice;
+          const was = isMonthly ? plan.monthlyWas : undefined;
+          const sub = isMonthly ? plan.monthlySub : plan.yearlySub;
+          const save = isMonthly ? undefined : plan.yearlySave;
+          const tier = isMonthly ? plan.monthlyTier : plan.yearlyTier;
+          const offer = isMonthly ? plan.monthlyOffer : plan.yearlyOffer;
+          const ctaLabel =
+            plan.id === "pro"
+              ? isMonthly
+                ? "Start Pro for $2"
+                : "Get Pro yearly"
+              : isMonthly
+                ? "Get Studio"
+                : "Get Studio yearly";
+          return (
+            <article
+              key={plan.id}
+              className="ds-plan"
+              data-plan={plan.id}
+              data-recommended={plan.featured ? "true" : undefined}
+            >
+              <h2>
+                {plan.name}
+                {plan.featured ? <span className="ds-badge">Recommended</span> : null}
+              </h2>
+              <div className="ds-price">
+                <strong>{price}</strong>
+                {was ? (
+                  <span className="ds-plan-was">
+                    <s>{was}</s>
+                  </span>
+                ) : null}
+                <span>{isMonthly ? "/month" : "per month"}</span>
+                {save ? <span className="ds-plan-save">{save}</span> : null}
+              </div>
+              <p className="ds-plan-terms">{sub}</p>
+              <ul>
+                {plan.features.map((feature) => (
+                  <li key={feature}>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="ds-plan-cta">
+                <a
+                  className="ss-primary"
+                  href={`/api/pay/checkout?plan=${encodeURIComponent(tier)}${offer === "pro-intro" ? `&offer=${encodeURIComponent(offer)}` : ""}`}
+                  data-shipsite-checkout
+                  data-product={tier}
+                  data-shipsite-cta
+                  data-shipsite-moment="page"
+                  data-shipsite-offer={offer}
+                  data-offer={offer}
+                >
+                  {ctaLabel}
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -117,114 +198,75 @@ export function PricingPage({ route, content, config }: NativePageProps) {
         {strings.skip}
       </a>
       <SiteHeader config={config} currentPath={path} strings={strings} />
-      <main id="main" className="ds-pricing">
-        <section className="ds-wrap ds-page-head">
+      <main id="main">
+        <section className="ds-pricing-head">
           <h1>{h1}</h1>
-          {c.heroText ? <p className="ds-lede">{renderRich(c.heroText)}</p> : null}
+          {c.heroText ? <p>{renderRich(c.heroText)}</p> : null}
+          <div className="ds-toggle" role="group" aria-label="Billing period">
+            <button
+              type="button"
+              aria-pressed={period === "monthly"}
+              onClick={() => setPeriod("monthly")}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              aria-pressed={period === "yearly"}
+              onClick={() => setPeriod("yearly")}
+            >
+              Yearly
+            </button>
+          </div>
         </section>
 
-        <section className="ds-wrap" id="plans" aria-labelledby="plans-title">
-          <div className="ds-billing-row">
-            <h2 id="plans-title">{plansSection?.title || "Plans"}</h2>
-            <div className="ds-toggle" role="group" aria-label="Billing period">
-              <button
-                type="button"
-                className={`ds-toggle-btn${period === "monthly" ? " is-active" : ""}`}
-                aria-pressed={period === "monthly"}
-                onClick={() => setPeriod("monthly")}
+        {sections.map((section) => {
+          if (section.id === "plans") {
+            return (
+              <section
+                key={section.id}
+                id="plans"
+                aria-labelledby="plans-title"
               >
-                Monthly
-              </button>
-              <button
-                type="button"
-                className={`ds-toggle-btn${period === "yearly" ? " is-active" : ""}`}
-                aria-pressed={period === "yearly"}
-                onClick={() => setPeriod("yearly")}
-              >
-                Yearly
-              </button>
+                {section.title ? (
+                  <h2 id="plans-title" className="ds-visually-plain">
+                    {section.title}
+                  </h2>
+                ) : null}
+                {section.body ? (
+                  <p className="ds-pricing-head ds-plans-lede">{renderRich(section.body)}</p>
+                ) : null}
+                <div className="ds-plans">
+                  {freeCard}
+                  {renderSet("monthly")}
+                  {renderSet("yearly")}
+                </div>
+                {section.items ? (
+                  <div className="ds-compare">
+                    <SectionBlock section={{ ...section, title: undefined, body: undefined, items: section.items }} strings={strings} />
+                  </div>
+                ) : null}
+              </section>
+            );
+          }
+          if (section.id === "faq") {
+            return (
+              <section key={section.id} id="faq" className="ds-compare" aria-labelledby="faq-title">
+                {section.title ? <h2 id="faq-title">{section.title}</h2> : null}
+                <FaqList items={faq} />
+              </section>
+            );
+          }
+          return (
+            <div key={section.id} className="ds-compare">
+              <SectionBlock section={section} strings={strings}>
+                {section.table ? <ContentTable table={section.table} /> : null}
+              </SectionBlock>
             </div>
-          </div>
-          {plansSection?.body ? (
-            <p className="ds-lede ds-plans-lede">{renderRich(plansSection.body)}</p>
-          ) : null}
-          <div className="ds-plan-sets" data-period={period}>
-            {(["monthly", "yearly"] as Period[]).map((setPeriod) => (
-              <div
-                key={setPeriod}
-                className={`ds-plan-grid ds-plan-set ds-set-${setPeriod}`}
-                hidden={period !== setPeriod}
-              >
-                {PLANS.map((plan) => {
-                  const isMonthly = setPeriod === "monthly";
-                  const price = isMonthly ? plan.monthlyPrice : plan.yearlyPrice;
-                  const was = isMonthly ? plan.monthlyWas : undefined;
-                  const sub = isMonthly ? plan.monthlySub : plan.yearlySub;
-                  const save = isMonthly ? undefined : plan.yearlySave;
-                  const tier = isMonthly ? plan.monthlyTier : plan.yearlyTier;
-                  const offer = isMonthly ? plan.monthlyOffer : plan.yearlyOffer;
-                  return (
-                    <article
-                      key={plan.id}
-                      className={`ds-plan-card${plan.featured ? " is-featured" : ""}`}
-                      data-plan={plan.id}
-                    >
-                      <div className="ds-plan-head">
-                        <h3>{plan.name}</h3>
-                        {plan.featured ? <span className="ds-plan-badge">Recommended</span> : null}
-                      </div>
-                      <p className="ds-plan-price">
-                        <span className="ds-plan-amount">{price}</span>
-                        {was ? (
-                          <>
-                            <span className="ds-plan-was">{was}</span>
-                            <span className="ds-plan-save">first month</span>
-                          </>
-                        ) : null}
-                        {save ? <span className="ds-plan-save">{save}</span> : null}
-                      </p>
-                      <p className="ds-plan-sub">{sub}</p>
-                      <ul className="ds-plan-features">
-                        {plan.features.map((f, i) => (
-                          <li key={i}>{f}</li>
-                        ))}
-                      </ul>
-                      {tier ? (
-                        <a
-                          className="ds-btn ds-btn-primary ds-plan-cta"
-                          href={`/api/pay/checkout?plan=${encodeURIComponent(tier)}`}
-                          data-shipsite-checkout
-                          data-product={tier}
-                          data-shipsite-cta
-                          data-shipsite-moment="page"
-                          data-shipsite-offer={offer}
-                        >
-                          {plan.id === "pro"
-                            ? isMonthly
-                              ? "Start Pro for $2"
-                              : "Get Pro yearly"
-                            : isMonthly
-                              ? "Get Studio"
-                              : "Get Studio yearly"}
-                        </a>
-                      ) : (
-                        <a className="ds-btn ds-btn-quiet ds-plan-cta" href="/#tool">
-                          Open the tool
-                        </a>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </section>
+          );
+        })}
 
-        <div className="ds-wrap">
-          <ContentSections content={{ sections: rest, faq: c.faq }} strings={strings} />
-          <ContentSections content={{ sections: faqSection, faq: c.faq }} strings={strings} />
-        </div>
-        <div className="ds-wrap ds-back-row">
+        <div className="ds-pricing-head">
           <a className="ds-back" href="/#tool">
             {strings.backToTool}
           </a>

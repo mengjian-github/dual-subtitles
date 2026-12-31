@@ -21,7 +21,7 @@ type AnyContent = {
   sections?: AnySection[];
 };
 
-export function ContactPage({ route, content, config }: { route: string; content: PageContent; config: SiteConfig }) {
+export function ContactPage({ route, content, config }: { route: { path: string }; content: PageContent; config: SiteConfig }) {
   const strings = uiStringsFor("en");
   const c = content as unknown as AnyContent;
   const [status, setStatus] = useState("");
@@ -39,7 +39,7 @@ export function ContactPage({ route, content, config }: { route: string; content
     setBusy(true);
     setStatus("");
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("/api/_site/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -62,7 +62,7 @@ export function ContactPage({ route, content, config }: { route: string; content
       <a className="ss-skip" href="#main">
         {strings.skip}
       </a>
-      <SiteHeader config={config} currentPath={route} strings={strings} />
+      <SiteHeader config={config} currentPath={route.path} strings={strings} />
       <main id="main">
         <div className="ds-wrap ds-contact">
           <header className="ds-page-head">

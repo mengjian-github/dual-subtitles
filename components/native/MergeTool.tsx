@@ -8,7 +8,9 @@ export type MergedCue = { start: number; end: number; original?: Cue; translatio
 
 type LoadedFile = { name: string; text: string; cues: Cue[] };
 type OutFormat = "srt" | "vtt";
-type LineOrder = "original-first" | "translation-first";
+type LineOrder = "original-top" | "translation-top";
+type PreviewSize = "small" | "medium" | "large";
+type PreviewColor = "gold" | "white";
 
 const SAMPLE_ORIGINAL = `1
 00:00:00,500 --> 00:00:03,200
@@ -140,7 +142,7 @@ export function formatSubtitles(cues: MergedCue[], format: OutFormat, order: Lin
     const lines: string[] = [];
     const origin = cue.original?.lines ?? [];
     const trans = cue.translation?.lines ?? [];
-    const merged = order === "translation-first" ? [...trans, ...origin] : [...origin, ...trans];
+    const merged = order === "translation-top" ? [...trans, ...origin] : [...origin, ...trans];
     lines.push(...merged);
     const stamp = `${formatTime(cue.start, comma)} --> ${formatTime(cue.end, comma)}`;
     return format === "srt" ? `${index + 1}\n${stamp}\n${lines.join("\n")}` : `${stamp}\n${lines.join("\n")}`;
@@ -248,7 +250,9 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
   const [videoError, setVideoError] = useState(false);
   const [offset, setOffset] = useState("0");
   const [format, setFormat] = useState<OutFormat>("srt");
-  const [order, setOrder] = useState<LineOrder>("original-first");
+  const [order, setOrder] = useState<LineOrder>("original-top");
+  const [previewSize, setPreviewSize] = useState<PreviewSize>("medium");
+  const [previewColor, setPreviewColor] = useState<PreviewColor>("gold");
   const [state, setState] = useState<"idle" | "working" | "success" | "error">("idle");
   const [errorCode, setErrorCode] = useState<string>("");
   const [result, setResult] = useState<{ cues: MergedCue[]; text: string; format: OutFormat; base: string } | null>(null);
@@ -355,7 +359,9 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
 
   const runMerge = async () => {
     if (!ready || !original || !translation) {
-      setStatus(readyLabel || t("needBoth"));
+      setState("error");
+      setErrorCode(!original ? "missing_original" : "missing_translation");
+      setStatus(!original ? t("needOriginal") : t("needTranslation"));
       return;
     }
     stopPlayback();
@@ -546,6 +552,37 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
             </button>
           </div>
 
+          <div className="ds-timeline" data-timeline>
+            <div className="ds-timeline-track">
+              {result.cues.map((cue, index) => (
+                <span
+                  key={index}
+                  className={`ds-timeline-cue${cue.paired ? "" : " is-unpaired"}`}
+                  style={{
+                    left: `${(cue.start / totalEnd) * 100}%`,
+                    width: `${Math.max(0.8, ((cue.end - cue.start) / totalEnd) * 100)}%`,
+                  }}
+                />
+              ))}
+              <span
+                className="ds-timeline-head"
+                style={{ left: `${(Math.min(currentTime, totalEnd) / totalEnd) * 100}%` }}
+              />
+            </div>
+            <div className="ds-timeline-ticks" aria-hidden="true">
+              {(() => {
+                const step = totalEnd > 900 ? 300 : totalEnd > 300 ? 60 : totalEnd > 60 ? 15 : 5;
+                const ticks: number[] = [];
+                for (let s = 0; s <= totalEnd; s += step) ticks.push(Math.round(s));
+                return ticks.map((sec) => (
+                  <span key={sec} style={{ left: `${(sec / totalEnd) * 100}%` }}>
+                    {Math.floor(sec / 60)}:{pad(sec % 60)}
+                  </span>
+                ));
+              })()}
+            </div>
+          </div>
+
           <div className="ds-player" data-player>
             {video ? (
               <video
@@ -561,14 +598,19 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
               />
             ) : null}
             {video && videoError ? <p className="ds-caption-empty">{t("errorVideo")}</p> : null}
-            <div className="ds-caption" aria-live="off">
+            <div
+              className={`ds-caption ds-preview-${previewSize} ds-tone-${previewColor}`}
+              data-preview-size={previewSize}
+              data-preview-color={previewColor}
+              aria-live="off"
+            >
               {currentCues.length ? (
                 currentCues.map((cue, index) => (
                   <div key={index}>
                     <span className="tc mono">{formatTime(currentTime, false)}</span>
-                    <div className="l1">{order === "translation-first" ? cue.translation?.lines.join(" ") ?? cue.original?.lines.join(" ") : cue.original?.lines.join(" ") ?? cue.translation?.lines.join(" ")}</div>
+                    <div className="l1">{order === "translation-top" ? cue.translation?.lines.join(" ") ?? cue.original?.lines.join(" ") : cue.original?.lines.join(" ") ?? cue.translation?.lines.join(" ")}</div>
                     {cue.original && cue.translation ? (
-                      <div className="l2">{order === "translation-first" ? cue.original.lines.join(" ") : cue.translation.lines.join(" ")}</div>
+                      <div className="l2">{order === "translation-top" ? cue.original.lines.join(" ") : cue.translation.lines.join(" ")}</div>
                     ) : null}
                   </div>
                 ))
@@ -601,7 +643,7 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
                 <li key={index} className={`cue${isCurrent ? " is-current" : ""}${cue.paired ? "" : " is-unpaired"}`}>
                   <span className="tc">{formatTime(cue.start, false)}</span>
                   <div className="ds-merged-lines">
-                    {order === "translation-first" ? (
+                    {order === "translation-top" ? (
                       <>
                         {cue.translation ? <span className="l2">{cue.translation.lines.join(" ")}</span> : null}
                         {cue.original ? <span className="l1">{cue.original.lines.join(" ")}</span> : null}
@@ -646,8 +688,33 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
           <div className="ds-field">
             <label htmlFor="ds-order">{t("orderLabel")}</label>
             <select id="ds-order" name="order" value={order} onChange={(event) => setOrder(event.target.value as LineOrder)}>
-              <option value="original-first">{t("orderOriginalFirst")}</option>
-              <option value="translation-first">{t("orderTranslationFirst")}</option>
+              <option value="original-top">{t("orderOriginalFirst")}</option>
+              <option value="translation-top">{t("orderTranslationFirst")}</option>
+            </select>
+          </div>
+          <div className="ds-field">
+            <label htmlFor="ds-previewsize">{t("previewSizeLabel")}</label>
+            <select
+              id="ds-previewsize"
+              name="previewsize"
+              value={previewSize}
+              onChange={(event) => setPreviewSize(event.target.value as PreviewSize)}
+            >
+              <option value="small">{t("previewSizeSmall")}</option>
+              <option value="medium">{t("previewSizeMedium")}</option>
+              <option value="large">{t("previewSizeLarge")}</option>
+            </select>
+          </div>
+          <div className="ds-field">
+            <label htmlFor="ds-previewcolor">{t("previewColorLabel")}</label>
+            <select
+              id="ds-previewcolor"
+              name="previewcolor"
+              value={previewColor}
+              onChange={(event) => setPreviewColor(event.target.value as PreviewColor)}
+            >
+              <option value="gold">{t("previewColorGold")}</option>
+              <option value="white">{t("previewColorWhite")}</option>
             </select>
           </div>
           <div className="ds-field">

@@ -18,9 +18,6 @@ export function HomePage({ route, content, config }: NativePageProps) {
     (config as unknown as { language?: string }).language || "en",
   );
   const h1 = c.h1 || "Merge or Translate Subtitles";
-  const sections = Array.isArray(c.sections) ? (c.sections as never[]) : [];
-  const toolFirst = sections.filter((s) => (s as { id?: string }).id === "tool");
-  const rest = sections.filter((s) => (s as { id?: string }).id !== "tool");
   const ctas = Array.isArray(c.ctas) ? c.ctas : [];
   const path = (route as unknown as { path?: string })?.path || "/";
 
@@ -72,8 +69,7 @@ export function HomePage({ route, content, config }: NativePageProps) {
           ) : null}
         </section>
         <div className="ds-wrap ds-home-body">
-          <ContentSections content={{ sections: toolFirst as never[] }} strings={strings} />
-          <ContentSections content={{ sections: rest as never[] }} strings={strings} />
+          <ContentSections content={content} strings={strings} />
         </div>
         <div className="ds-wrap ds-back-row">
           <a className="ds-back" href="#tool">

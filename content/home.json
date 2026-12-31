@@ -19,7 +19,7 @@
     {
       "id": "add-files",
       "title": "Add a video and your subtitles",
-      "body": "Everything starts from the files you drop in. The panel takes all of them in one go and reads the order you gave them.",
+      "body": "Everything starts from the files you drop in. The panel takes all of them in one go and reads the order you gave them. Dual Subtitles reads them locally, with nothing uploaded.",
       "items": [
         {
           "title": "Video",
@@ -46,7 +46,7 @@
     {
       "id": "how-it-works",
       "title": "How Dual Subtitles runs",
-      "body": "Four steps, all inside the page. Each one can be revisited, so a wrong offset or a mistimed line never means starting again.",
+      "body": "Four steps, all inside the page. Dual Subtitles lets you revisit each one, so a wrong offset or a mistimed line never means starting again.",
       "items": [
         {
           "title": "If a file is not read",
@@ -79,7 +79,7 @@
     {
       "id": "modes",
       "title": "Two ways to start",
-      "body": "Choose the job that matches what you hold. Both are found in the same panel, and neither asks for an account first.",
+      "body": "Choose the job that matches what you hold. Both are found in the same Dual Subtitles panel, and neither asks for an account first.",
       "items": [
         {
           "title": "Merge two subtitle files",
@@ -164,7 +164,7 @@
       "items": [
         {
           "title": "Mixing the two formats",
-          "body": "A second file in the other format works: the tool reads both, pairs them, and writes the result in whichever of the two you export. The terms for keeping the file are on the [terms page](/terms/)."
+          "body": "A second file in the other format works: Dual Subtitles reads both, pairs them, and writes the result in whichever of the two you export. The terms for keeping the file are on the [terms page](/terms/)."
         },
         {
           "title": "Two lines per cue",
@@ -288,19 +288,19 @@
   "faq": [
     {
       "question": "Can I use it without a video file?",
-      "answer": "Yes. The video is optional. Add one or two SRT/VTT files and the tool still pairs or translates the cues; you can read the bilingual result as a list, check the timing, and export without ever loading a clip. A video adds the preview beside the subtitles, and nothing else changes."
+      "answer": "Yes. The video is optional. Add one or two SRT/VTT files and Dual Subtitles still pairs or translates the cues; you can read the bilingual result as a list, check the timing, and export without ever loading a clip. A video adds the preview beside the subtitles, and nothing else changes."
     },
     {
       "question": "Does my subtitle file get uploaded?",
-      "answer": "For a single file, the subtitle and the video are processed in your browser on your own device, and nothing is sent to a server. The one exception is the paid cloud translation, which sends the subtitle file to our server because that is where the cloud model runs."
+      "answer": "For a single file, Dual Subtitles processes the subtitle and the video in your browser on your own device, and nothing is sent to a server. The one exception is the paid cloud translation, which sends the subtitle file to our server because that is where the cloud model runs."
     },
     {
       "question": "Does it work on a phone?",
-      "answer": "The editor is built for a desktop browser. Adding files and previewing video on a phone is awkward and the local file picker is limited, so a computer is the better place to do the work."
+      "answer": "Dual Subtitles is built for a desktop browser. Adding files and previewing video on a phone is awkward and the local file picker is limited, so a computer is the better place to do the work."
     },
     {
       "question": "How is this different from a browser extension?",
-      "answer": "Extensions such as [Sublo](https://subloapp.com/) add a second subtitle track to a streaming site. This tool works on the video and subtitle files you already have and hands back a bilingual SRT or VTT you can play anywhere."
+      "answer": "Extensions such as [Sublo](https://subloapp.com/) add a second subtitle track to a streaming site. Dual Subtitles works on the video and subtitle files you already have and hands back a bilingual SRT or VTT you can play anywhere."
     },
     {
       "question": "My player shows only one line. What now?",
@@ -362,7 +362,7 @@
             "name": "Can I use it without a video file?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. The video is optional."
+              "text": "Yes. The video is optional. Add one or two SRT/VTT files and Dual Subtitles still pairs or translates the cues; you can read the bilingual result as a list, check the timing, and export without ever loading a clip. A video adds the preview beside the subtitles, and nothing else changes."
             }
           },
           {
@@ -370,7 +370,7 @@
             "name": "Does my subtitle file get uploaded?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "For a single file, the subtitle and the video are processed in your browser on your own device, and nothing is sent to a server."
+              "text": "For a single file, Dual Subtitles processes the subtitle and the video in your browser on your own device, and nothing is sent to a server. The one exception is the paid cloud translation, which sends the subtitle file to our server because that is where the cloud model runs."
             }
           },
           {
@@ -378,7 +378,7 @@
             "name": "Does it work on a phone?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The editor is built for a desktop browser; a computer is the better place to do the work."
+              "text": "Dual Subtitles is built for a desktop browser. Adding files and previewing video on a phone is awkward and the local file picker is limited, so a computer is the better place to do the work."
             }
           },
           {
@@ -386,7 +386,7 @@
             "name": "How is this different from a browser extension?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Extensions such as Sublo add a second subtitle track to a streaming site. This tool works on the video and subtitle files you already have."
+              "text": "Extensions such as Sublo add a second subtitle track to a streaming site. Dual Subtitles works on the video and subtitle files you already have and hands back a bilingual SRT or VTT you can play anywhere."
             }
           },
           {

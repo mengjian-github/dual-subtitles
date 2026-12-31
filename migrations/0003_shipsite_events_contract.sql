@@ -23,7 +23,7 @@ INSERT OR IGNORE INTO shipsite_events_contract (id, name, path, props, occurred_
         THEN strftime('%Y-%m-%dT%H:%M:%fZ', created_at_ms / 1000.0, 'unixepoch')
       ELSE strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
     END,
-    COALESCE(sid, '')
+    ''
   FROM shipsite_events;
 
 DROP TABLE shipsite_events;

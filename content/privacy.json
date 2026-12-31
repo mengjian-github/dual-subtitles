@@ -1,0 +1,76 @@
+{
+  "title": "Privacy Policy – Dual Subtitles",
+  "description": "How Dual Subtitles handles your subtitle files: the merge runs in your browser, cloud translation sends your file to our server, and we keep only what billing needs.",
+  "h1": "Dual Subtitles privacy policy",
+  "heroText": "Two lanes, two rules. The merge and device-side work happen in your browser and that file never leaves your device. A cloud-translated file is sent to our server to be translated.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-stays-on-your-device",
+      "title": "What stays on your device",
+      "body": "The merge of two SRT or VTT files, the alignment, the preview and the device-side translation are done by your browser. Those files are not uploaded, and no account is needed for them. Local storage in your browser may hold your display settings, type size, colour and saved presets; clearing site data removes it.",
+      "items": [
+        {
+          "title": "Your files",
+          "body": "Never sent unless you pick the cloud translation."
+        },
+        {
+          "title": "Your settings",
+          "body": "Kept in your browser's local storage, not on our server."
+        }
+      ]
+    },
+    {
+      "id": "what-is-sent-and-why",
+      "title": "What is sent, and why",
+      "body": "Choose the cloud translation and the cues of that one file go to our server, which passes them to the translation model and returns the result. With a paid plan the request also carries your account so the allowance can be counted.",
+      "items": [
+        {
+          "title": "Cue text and timestamps",
+          "body": "Enough to translate and keep the timing of each cue."
+        },
+        {
+          "title": "Account and billing identifiers",
+          "body": "Your email and Stripe's customer and subscription identifiers."
+        },
+        {
+          "title": "Technical logs",
+          "body": "IP address, browser type and error records, kept a short time to run the service and find faults."
+        }
+      ]
+    },
+    {
+      "id": "who-is-involved",
+      "title": "Who is involved",
+      "body": "Providers process this data on our behalf, each for one job. The payment page is run by Stripe, which sees the card details, and our host runs the server. We do not sell data, and we do not show ads or run third-party analytics that profile you across sites.",
+      "items": [
+        {
+          "title": "Payment",
+          "body": "Stripe handles cards and receipts."
+        },
+        {
+          "title": "Hosting",
+          "body": "A cloud host runs the server."
+        },
+        {
+          "title": "Translation",
+          "body": "A language model translates the cues you send."
+        }
+      ]
+    },
+    {
+      "id": "your-choices",
+      "title": "Your choices",
+      "body": "You can ask for a copy or a deletion of what we hold about you. Tell us the address you write from and, if you have one, the account or purchase it concerns. Write through the [contact page](/contact/); we reply and remove what we can hold. Our terms and the rest of the site are in the [terms of use](/terms/)."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

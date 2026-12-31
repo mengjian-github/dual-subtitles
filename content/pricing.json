@@ -1,0 +1,128 @@
+{
+  "title": "Dual Subtitles pricing – Free, Pro and Studio plans",
+  "description": "Free dual subtitles in your browser. Pro and Studio add cloud-translated subtitle files with a stronger model, up to 300 cues each. See prices and quotas.",
+  "h1": "Dual Subtitles pricing: free in your browser, paid for cloud translation",
+  "heroText": "The merge, the preview and the device-side translation cost nothing and run in your browser. Pro and Studio are for the file you would rather hand to a stronger cloud model, up to 300 cues at a time.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Prices are in US dollars. Every plan uses the same editor, preview and export; the paid plans add cloud-translated subtitle files.",
+      "items": [
+        {
+          "title": "Free — $0",
+          "body": "Merge two SRT or VTT files into bilingual subtitles, or translate on your device, one file per run. No sign-in, no count. [Open the tool](/)."
+        },
+        {
+          "title": "Pro — $2 for your first month, then $9/month",
+          "body": "New customers only. 80 cloud-translated subtitle files a month, up to 300 cues each, billed monthly; $90 a year for the same 80 files a month. Includes ASS export and batch processing."
+        },
+        {
+          "title": "Studio — $19/month",
+          "body": "250 cloud-translated subtitle files a month, up to 300 cues each, billed monthly. Yearly billing is $190 a year for the same 250 files a month. For a channel, course or season paced to sell."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "",
+      "table": {
+        "caption": "Dual Subtitles plans at a glance",
+        "columns": [
+          "Plan",
+          "Price",
+          "Cloud-translated files a month",
+          "Per-file limit",
+          "Batch processing",
+          "ASS export"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Free",
+              "$0",
+              "—",
+              "—",
+              "—",
+              "—"
+            ],
+            "status": "working",
+            "recordKey": "tier-free",
+            "observedAt": "2026-12-30",
+            "sourceUrl": "https://dualsubtitles.online/pricing/"
+          },
+          {
+            "cells": [
+              "Pro",
+              "$9/month or $90 a year",
+              "80",
+              "300 cues",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "tier-pro",
+            "observedAt": "2026-12-30",
+            "sourceUrl": "https://dualsubtitles.online/pricing/"
+          },
+          {
+            "cells": [
+              "Studio",
+              "$19/month or $190 a year",
+              "250",
+              "300 cues",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "tier-studio",
+            "observedAt": "2026-12-30",
+            "sourceUrl": "https://dualsubtitles.online/pricing/"
+          }
+        ],
+        "lastCheckedAt": "2026-12-30"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Short answers before and after paying. Full details are in the [terms of use](/terms/) and the [refund policy](/refund/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is there a free trial of the cloud translation?",
+      "answer": "No. The cloud translation is sold on the paid plans only, with no free trial, taste or credit. The free tool and the device-side translation stay free before and after you buy."
+    },
+    {
+      "question": "What do I get for free?",
+      "answer": "The merge, the preview and the device-side translation of SRT and VTT files, one file per run, in your browser. No sign-in and no daily count. The cloud model is not part of it."
+    },
+    {
+      "question": "What happens when my cloud files run out this month?",
+      "answer": "The tool says so plainly instead of failing silently. You can move to the larger plan, or keep using the free device path until the month resets."
+    },
+    {
+      "question": "Can I cancel at any time?",
+      "answer": "Yes. Cancelling stops the next charge, and the cloud files you already paid for stay usable until the end of the period. The [refund policy](/refund/) sets out what is refunded when."
+    },
+    {
+      "question": "How do the yearly plans compare?",
+      "answer": "Each yearly plan keeps its plan's monthly cloud allowance and bills the year in one payment, cheaper than twelve monthly payments. Pro yearly is $90 and Studio yearly is $190."
+    },
+    {
+      "question": "How is payment handled?",
+      "answer": "Card payments go through Stripe at checkout. The site never sees your card number, and a receipt arrives by email from Stripe."
+    },
+    {
+      "question": "How do I switch from Pro to Studio?",
+      "answer": "Choose Studio on this page; it replaces Pro at the next billing period and raises the cloud allowance to the Studio line. Write through the [contact page](/contact/) if you would rather be walked through it."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "available": [
+    "/images/evening-screening.png",
+    "/images/vision-manifest.json",
+    "/images/entities/milliseconds-separator.svg",
+    "/images/entities/first-line-of-file.svg",
+    "/images/entities/where-it-plays.svg",
+    "/images/entities/each-cue-holds.svg",
+    "/images/entities/timing-line-shape.svg",
+    "/images/entities/what-its-format-note-says.svg",
+    "/images/entities/best-for.svg",
+    "/images/entities/tier-free.svg",
+    "/images/entities/tier-pro.svg",
+    "/images/entities/tier-studio.svg"
+  ],
+  "missing": []
+}

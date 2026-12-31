@@ -1,0 +1,68 @@
+{
+  "title": "Contact Dual Subtitles – support, bugs and billing",
+  "description": "Write to Dual Subtitles about a wrong result, a missing feature, a paid plan or a privacy request. Send your input and expected result and we can act on it.",
+  "h1": "Contact Dual Subtitles",
+  "heroText": "Use the form on this page and tell us what you were doing. Every message is read by the person who runs Dual Subtitles.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-to-write-about",
+      "title": "What to write in about",
+      "body": "Each kind of message goes here with what it needs. One message per subject gets a faster answer.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Paste the two files or a few of their cues and say what you expected, such as the exact cue that should have paired. Mention the flip, swap or time offset you tried."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Name the video or player you use and what it should have done. Point at the step that stops you, and what you have been doing instead."
+        },
+        {
+          "title": "A paid plan or billing question",
+          "body": "Include the email address from checkout and the date of the charge. Describe whether you want a change, a cancellation or a refund. Ask about an allowance before you start a big batch."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Tell us which file or account it concerns and whether you have already deleted it yourself. We reply to the address you write from."
+        },
+        {
+          "title": "A fix to the wording",
+          "body": "If a term or a step is unclear, quote the sentence and say what you thought it meant. We correct the page."
+        }
+      ]
+    },
+    {
+      "id": "what-we-cannot-help-with",
+      "title": "What we cannot help with",
+      "body": "Some requests are outside what Dual Subtitles does, and saying so up front saves you a wait.",
+      "items": [
+        {
+          "title": "Pulling subtitles off a streaming service",
+          "body": "The tool works with subtitle files and video you already have; it does not fetch or decrypt anything from a site."
+        },
+        {
+          "title": "A translation of your whole video",
+          "body": "Transcript and timings come from your own SRT or VTT file. The tool does not listen to audio or read on-screen text."
+        },
+        {
+          "title": "An unsupported export",
+          "body": "Exports are SRT and VTT, plus the ASS export on the paid plans. We cannot add a format on request."
+        },
+        {
+          "title": "A password or an account you do not own",
+          "body": "We only act on accounts and files the writer controls."
+        }
+      ]
+    },
+    {
+      "id": "how-we-answer",
+      "title": "How we answer",
+      "body": "A reply comes to the address you wrote from, usually within two working days. A bug report with the cues attached is the fastest kind to fix. The [pricing page](/pricing/) and the [privacy policy](/privacy/) answer most questions about plans and data."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

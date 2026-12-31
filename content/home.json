@@ -1,0 +1,440 @@
+{
+  "title": "Dual Subtitles – Merge or Translate, Preview on Your Own Video",
+  "description": "Drop a local video and one or two SRT/VTT files, see two subtitle lines in sync, fix timing and wording, then export a bilingual SRT or VTT. Single files are free.",
+  "h1": "Dual Subtitles for Any Local Video",
+  "heroText": "Add your local video and one or two subtitle files below, or press **Try a sample** to watch two lines of dual subtitles play over a short clip before you add anything. A single file goes through the whole flow — merged or translated, previewed on your own video, then exported — inside your browser, free and with no account, and the video stays on your computer.",
+  "ctas": [
+    {
+      "label": "Try a sample",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Get Pro",
+      "href": "/pricing/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "add-files",
+      "title": "Add a video and your subtitles",
+      "body": "Everything starts from the files you drop in. The panel takes all of them in one go and reads the order you gave them.",
+      "items": [
+        {
+          "title": "Video",
+          "body": "An optional local video in MP4, WebM or MOV. It plays beside the subtitles as the video preview and never leaves your device."
+        },
+        {
+          "title": "Subtitles",
+          "body": "One SRT or VTT file to translate, or two to merge. Both are plain text, so they are read on the spot with nothing to upload."
+        },
+        {
+          "title": "Order",
+          "body": "Add the video and both subtitle files in one drop. Dual Subtitles assigns them by the order offered and shows the assignment, so you can swap the two subtitle files before the first run."
+        },
+        {
+          "title": "What it reads",
+          "body": "SRT index numbers are renumbered on export and subtitle blocks such as NOTE or STYLE in a VTT file are ignored. Realign a VTT that begins with a byte order mark, and check for sub-second overlap when a file looks like it drifted."
+        },
+        {
+          "title": "Sample",
+          "body": "No files handy? Press Try a sample to load a short built-in clip with two subtitle lines and run the whole flow on it."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How Dual Subtitles runs",
+      "body": "Four steps, all inside the page. Each one can be revisited, so a wrong offset or a mistimed line never means starting again.",
+      "items": [
+        {
+          "title": "If a file is not read",
+          "body": "Check the extension is .srt or .vtt and that the first cue holds a real timecode. A file saved as RTF or plain text from a word processor carries invisible markup that breaks the timecode line; save it again as plain UTF-8 text and add it back. If a step still refuses a file, send the input and the message you saw through the [contact page](/contact/)."
+        },
+        {
+          "title": "If the lines land late",
+          "body": "Play one cue you recognise. When every line arrives a little after its match, apply a negative offset and check the same moment again. If only the middle of the film drifts, a single offset will not help, so treat that as a resync job before continuing."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Add the files",
+          "body": "Drop a video and one or two SRT/VTT files into the panel, or use the file picker and answer in the order offered. For a single file, the video and the subtitles are read straight from your device, with no byte sent to a server."
+        },
+        {
+          "title": "Read the timestamps",
+          "body": "Dual Subtitles parses the start and end time of every cue. A SubRip cue is an index number, a `HH:MM:SS,mmm` timecode and its text, separated from the next by a blank line. A WebVTT cue uses a dot before the milliseconds, may carry an identifier, and starts from a WEBVTT header."
+        },
+        {
+          "title": "Pair or translate",
+          "body": "Two files are paired by the time they overlap, with the longest overlap taking the match. One file is translated cue by cue into a second language, and the original line stays in the same cue."
+        },
+        {
+          "title": "Check and export",
+          "body": "Play the video and watch both lines follow along. Click any line to move the playhead to its start, fix the wording, then export one bilingual SRT or VTT with the timestamps you kept."
+        }
+      ]
+    },
+    {
+      "id": "modes",
+      "title": "Two ways to start",
+      "body": "Choose the job that matches what you hold. Both are found in the same panel, and neither asks for an account first.",
+      "items": [
+        {
+          "title": "Merge two subtitle files",
+          "body": "You already own the original and a translation as two separate files that may not begin at the same moment. The tool pairs each original cue with the cue that overlaps it longest and puts both lines inside that cue. This costs nothing."
+        },
+        {
+          "title": "Translate one subtitle file",
+          "body": "You hold only the original. Subtitle translation runs cue by cue and sets the second line beside the original. On-device translation is free and needs no account; a stronger cloud model is a paid feature, sold per file with no free cloud trial or credit."
+        },
+        {
+          "title": "Which to pick",
+          "body": "If you have two files made for the same video, merge them. If you have one file and need a second language, translate it. Running merge on a translated file just stacks two versions of the same language, so check what each file holds first."
+        },
+        {
+          "title": "Two files in the same language",
+          "body": "Merging two subtitle files that hold the same language still works and is useful for proofreading: the two versions of one line sit together, so a typo or a dropped word shows up at a glance. The language check is yours to make before you export."
+        },
+        {
+          "title": "Which file to keep as the base",
+          "body": "The first file supplies the timestamps for the merged result, so load the subtitle that was timed against your copy of the video. If the second file was shifted, correct the whole file with one offset after pairing rather than before, and play two or three cues to confirm before exporting."
+        }
+      ]
+    },
+    {
+      "id": "timing-offset",
+      "title": "Timing and one time offset",
+      "body": "Files drift for ordinary reasons: a re-encode, a version with a missing intro, a release that starts a beat late. One shift covers that case without editing cue after cue.",
+      "steps": [
+        {
+          "title": "Keep the original timestamps",
+          "body": "When two cues are merged, the original cue's start and end times are kept exactly, so the bilingual file still lines up with the video the original was timed against."
+        },
+        {
+          "title": "Apply one offset",
+          "body": "Move the whole file forward or back by one fixed amount. Every timestamp shifts together, and you never correct a single cue's time by hand. The offset applies to the export only; the two files on disk keep their original timing."
+        },
+        {
+          "title": "Read one line before you commit",
+          "body": "Take a cue you know the words for and find the moment it should appear. If it lands a second early, that is the amount to shift; apply it and play again before exporting. A whole file that turns up 2.5 seconds early needs an offset of -2.5 seconds, and every cue moves back by that amount."
+        },
+        {
+          "title": "Check for drift",
+          "body": "Watch where the lines land at the start and again at the end. If the beginning is right and the end is late, the timing changes over time; a constant offset cannot fix that, and the file needs a resync tool instead."
+        },
+        {
+          "title": "Unpaired cues",
+          "body": "Where two files share no time for a cue, Dual Subtitles flags it as unpaired instead of guessing a partner, so you decide whether it belongs in the pair."
+        }
+      ]
+    },
+    {
+      "id": "alignment",
+      "title": "How subtitle alignment works",
+      "body": "Subtitle alignment in Dual Subtitles matches two files by the time they share, not by numbering. Each cue in the first file is paired with the cue in the other that overlaps it longest.",
+      "items": [
+        {
+          "title": "A worked pair",
+          "body": "File one holds a cue from 0:00:10 to 0:00:13 reading \"Where are you going?\". File two holds a translation from 0:00:11 to 0:00:14. The two share two seconds, so the second line goes under the first inside the 10-to-13 cue."
+        },
+        {
+          "title": "Longest overlap wins",
+          "body": "Every original cue is compared with the cues in the second file. The partner is the cue with the largest time in common, and both lines sit inside the original cue's timecode."
+        },
+        {
+          "title": "Not by row number",
+          "body": "After an edit, numbering can slip by a cue or two. Matching by overlap keeps a pair together even when the two files are numbered differently or the second starts later."
+        },
+        {
+          "title": "Split and shifted cues",
+          "body": "When two short lines fall inside one long line, each short line is matched to the cue it overlaps most. The original timestamps are kept, so the pairing can be checked in the preview before exporting."
+        },
+        {
+          "title": "Unmatched lines",
+          "body": "A cue with no partner is marked, and both files stay visible so you can join it, hide it, or leave it out of the export."
+        },
+        {
+          "title": "When it cannot decide",
+          "body": "If two cues in the second file overlap an original cue by almost the same amount, the match goes to the longer of the two. If you disagree, the preview shows both lines so you can swap them by clicking."
+        },
+        {
+          "title": "Cues that start at the same instant",
+          "body": "Two cues that begin together but end at different moments still resolve to the larger overlap: the longer of the two wins the pair. Nothing is dropped, so a cue that misses out is flagged as unpaired rather than silently discarded."
+        },
+        {
+          "title": "Splitting a long original cue",
+          "body": "When one original line covers two short translated lines, Dual Subtitles puts the translation whose overlap is longest beside it and flags the other as unpaired; you decide whether the second one earns its own cue. Reading the list before export is the fastest way to catch a pairing that looks off."
+        }
+      ]
+    },
+    {
+      "id": "export-format",
+      "title": "Export a bilingual SRT or VTT",
+      "body": "A Dual Subtitles export is one subtitle track with two lines inside every cue. Most players that read SRT or VTT draw both lines with no second track.",
+      "items": [
+        {
+          "title": "Mixing the two formats",
+          "body": "A second file in the other format works: the tool reads both, pairs them, and writes the result in whichever of the two you export. The output format is your choice, independent of what went in, and the terms for keeping the file are on the [terms page](/terms/)."
+        },
+        {
+          "title": "Two lines per cue",
+          "body": "The original and the translation sit in the same cue as two lines separated by a line break — the shape both SubRip and WebVTT allow by default."
+        },
+        {
+          "title": "SRT or VTT",
+          "body": "Export SubRip (.srt) for older desktop players and video editors, or WebVTT (.vtt) for browsers, VLC and modern players. The timecodes stay as they were."
+        },
+        {
+          "title": "Line order and style",
+          "body": "Choose which language sits on top, set the font size and color the preview uses, and swap the two positions before exporting."
+        },
+        {
+          "title": "Download and name",
+          "body": "Dual Subtitles downloads the file from the browser with your input name plus a suffix, so the merged copy is easy to tell from the two originals."
+        },
+        {
+          "title": "A first file to check",
+          "body": "Open the export in your player once. If both lines show and the timing looks right, the file is ready to keep or to pass to a transcript editor."
+        }
+      ],
+      "table": {
+        "caption": "SRT and VTT side by side",
+        "columns": [
+          "Detail",
+          "SRT",
+          "WebVTT"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Milliseconds separator",
+              "A comma: `00:01:15,400`",
+              "A dot: `00:01:15.400`"
+            ]
+          },
+          {
+            "cells": [
+              "First line of file",
+              "A cue number",
+              "The `WEBVTT` header"
+            ]
+          },
+          {
+            "cells": [
+              "Where it plays",
+              "Older desktop players and video editors",
+              "Browsers, VLC and modern players"
+            ]
+          },
+          {
+            "cells": [
+              "Each cue holds",
+              "Both lines separated by a line break",
+              "Both lines separated by a line break"
+            ]
+          },
+          {
+            "cells": [
+              "Timing line shape",
+              "Start and end joined by an arrow",
+              "Start and end joined by an arrow, settings allowed after the end time"
+            ]
+          },
+          {
+            "cells": [
+              "What its format note says",
+              "Human-readable, editable in a basic text editor",
+              "A structured text track for the web"
+            ]
+          },
+          {
+            "cells": [
+              "Best for",
+              "Subtitles for a local file on a desktop player",
+              "A track a browser or a web player loads"
+            ]
+          }
+        ],
+        "lastCheckedAt": "2026-12-30"
+      }
+    },
+    {
+      "id": "limits",
+      "title": "What it does not do",
+      "body": "Dual Subtitles works from subtitle files you already have. Here is what it leaves out, so you do not spend time looking for it.",
+      "items": [
+        {
+          "title": "No video upload",
+          "body": "Your video never leaves your device. It is there for the preview only; the tool does not encode, burn in or re-export the video."
+        },
+        {
+          "title": "No streaming captions",
+          "body": "Nothing here pulls subtitles out of a streaming site. It works on local files you supply and does not exchange them for platform content."
+        },
+        {
+          "title": "No transcription",
+          "body": "If a video has no subtitle file at all, the tool cannot make one from the audio. It starts from an SRT or VTT you add."
+        },
+        {
+          "title": "Cloud translation is metered",
+          "body": "The stronger cloud model is sold on the paid plans and counted per subtitle file, up to 300 cues per file; there is no free cloud trial or credit."
+        },
+        {
+          "title": "Batch processing is a paid feature",
+          "body": "Free handles one subtitle file at a time. Processing a whole folder in one run, with one mode and language pair, is part of the paid plans listed on the pricing page."
+        },
+        {
+          "title": "On-device translation is plain",
+          "body": "The free translation keeps timestamps and the original line, but its phrasing is more literal than the cloud model's, so it is best for getting the gist."
+        },
+        {
+          "title": "No quality promise",
+          "body": "Machine translation drops words and mangles idioms, so read every line against the picture before you watch or share it. Dual Subtitles gives you the bilingual file; it cannot vouch for the wording."
+        },
+        {
+          "title": "Nothing kept between visits",
+          "body": "A session lives in the open tab, so a closed page means the work is run again from the same files. No account and no history sits on this site."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Questions",
+      "body": "Short answers to what people ask before they start."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I use it without a video file?",
+      "answer": "Yes. The video is optional. Add one or two SRT/VTT files and the tool still pairs or translates the cues; you can read the bilingual result as a list, check the timing, and export without ever loading a clip. A video adds the preview beside the subtitles, and nothing else changes."
+    },
+    {
+      "question": "Does my subtitle file get uploaded?",
+      "answer": "For a single file, the subtitle and the video are processed in your browser on your own device, and nothing is sent to a server. The one exception is the paid cloud translation, which sends the subtitle file to our server because that is where the cloud model runs."
+    },
+    {
+      "question": "Does it work on a phone?",
+      "answer": "The editor is built for a desktop browser. Adding files and previewing video on a phone is awkward and the local file picker is limited, so a computer is the better place to do the work."
+    },
+    {
+      "question": "How is this different from a browser extension?",
+      "answer": "Extensions such as [Sublo](https://subloapp.com/) add a second subtitle track to a streaming site. This tool works on the video and subtitle files you already have and hands back a bilingual SRT or VTT you can play anywhere."
+    },
+    {
+      "question": "My player shows only one line. What now?",
+      "answer": "Check that the export kept the two lines in one cue, not two cues at the same time. Both SRT and [WebVTT](https://www.w3.org/TR/webvtt1/) allow a multi-line cue; a player that ignores the line break needs both lines inside one cue."
+    },
+    {
+      "question": "What is the difference between free and Pro?",
+      "answer": "Free runs the whole single-file flow on your device: merge, translate, preview, export. Pro adds a stronger cloud translation; the plans and their prices are on the [pricing page](/pricing/)."
+    },
+    {
+      "question": "Can I still edit the file after export?",
+      "answer": "Yes. Both SRT and VTT are plain text, so a subtitle editor or any text editor opens them. The [Library of Congress notes on the SubRip format](https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml) describe SRT as human-readable and editable with a basic text editor."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Dual Subtitles for Any Local Video",
+    "url": "https://dualsubtitles.online/",
+    "description": "Drop a local video and one or two SRT/VTT files, see two subtitle lines in sync, fix timing and wording, then export a bilingual SRT or VTT. Single files are free.",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://dualsubtitles.online/#software",
+        "name": "Dual Subtitles",
+        "url": "https://dualsubtitles.online/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "description": "Bilingual subtitle editor: merge two SRT/VTT files by time overlap, translate one subtitle file into a second language, preview dual subtitles over your own local video, and export a bilingual SRT or VTT.",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro",
+            "price": "9",
+            "priceCurrency": "USD",
+            "description": "80 cloud-translated subtitle files (up to 300 cues) a month"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "19",
+            "priceCurrency": "USD",
+            "description": "250 cloud-translated subtitle files (up to 300 cues) a month"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://dualsubtitles.online/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I use it without a video file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The video is optional."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does my subtitle file get uploaded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For a single file, the subtitle and the video are processed in your browser on your own device, and nothing is sent to a server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on a phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The editor is built for a desktop browser; a computer is the better place to do the work."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is this different from a browser extension?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Extensions such as Sublo add a second subtitle track to a streaming site. This tool works on the video and subtitle files you already have."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "My player shows only one line. What now?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Check that the export kept the two lines in one cue, not two cues at the same time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between free and Pro?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Free runs the whole single-file flow on your device; Pro adds a stronger cloud translation, priced on the pricing page."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I still edit the file after export?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Both SRT and VTT are plain text and open in any subtitle editor."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

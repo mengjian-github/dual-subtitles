@@ -1,0 +1,42 @@
+{
+  "title": "Refund policy – Dual Subtitles",
+  "description": "How refunds work for Dual Subtitles paid plans: write through the contact form, cancel any time, and a refund goes back to the card you paid with.",
+  "h1": "Dual Subtitles refund policy",
+  "heroText": "If a paid plan does not do what you came for, tell us through the [contact page](/contact/) with the email address from checkout. Cancelling stops the next charge, and what you already paid for stays yours to the end of that period.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "when-we-refund",
+      "title": "When we refund",
+      "body": "Tell us what the plan did not deliver and when the charge was made. We refund a payment that bought cloud files you could not use, and a charge you did not expect to be taken.",
+      "items": [
+        {
+          "title": "The plan was not what the page promised",
+          "body": "Write and we refund the payment and close the plan."
+        },
+        {
+          "title": "A charge you did not agree to",
+          "body": "A second charge, a wrong plan or a renewal you meant to end."
+        },
+        {
+          "title": "A duplicate charge",
+          "body": "We refund it as soon as you tell us."
+        }
+      ]
+    },
+    {
+      "id": "when-we-do-not",
+      "title": "When we do not",
+      "body": "We do not refund a period whose cloud files were already delivered and are still usable: the allowance you paid for stands until the period ends."
+    },
+    {
+      "id": "how-the-request-works",
+      "title": "How the request works",
+      "body": "Send the checkout email, the charge date and one line on what went wrong. A refund goes back to the card you paid with and usually settles in five to ten working days."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

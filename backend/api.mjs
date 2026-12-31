@@ -1,6 +1,4 @@
 // Dual Subtitles: API dispatcher mounted by worker.mjs for /api/*.
-import { handleShipsiteAuth } from "../lib/shipsite-auth.mjs";
-import { handleShipsiteRelay } from "../lib/shipsite-relay.mjs";
 import {
   json,
   handleContact,
@@ -16,18 +14,17 @@ export async function handleSiteApi(request, env, ctx) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
   try {
-    // Platform kit: sign-in bridge first, then payment relay when bound.
-    if (typeof handleShipsiteAuth === "function" && path.startsWith("/api/auth")) {
-      const authRes = await handleShipsiteAuth(request, env, {});
-      if (authRes) return authRes;
-      return authFallback(request, env);
-    }
-    if (typeof handleShipsiteRelay === "function" && path.startsWith("/api/pay/relay")) {
-      const relayRes = await handleShipsiteRelay(request, env, {
-        projectId: env.SHIPSITE_PROJECT_ID || "",
-        fulfill: async () => {},
-      });
-      if (relayRes) return relayRes;
+    // Sign-in fallbacks run only after the mounted platform auth kit returned
+    // null in worker.mjs (broker unbound). /api/pay/relay is handled there too.
+    if (
+      path === "/api/auth/config" ||
+      path === "/api/auth/status" ||
+      path === "/api/auth/me" ||
+      path === "/api/auth/logout" ||
+      path === "/api/auth/google/start" ||
+      path === "/api/auth/google/callback"
+    ) {
+      return await authFallback(request, env);
     }
     if (path === "/api/_site/contact") {
       if (method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });

@@ -197,6 +197,20 @@ async function retainedStyle(request, response, env, ctx) {
 }
 
 import { handleSiteApi } from "./backend/api.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/pay.mjs";
+
+// Headers every /api response (site API and mounted platform kit) carries.
+function withApiHeaders(response, env) {
+  const apiHeaders = new Headers(response.headers);
+  apiHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+  apiHeaders.set("X-Content-Type-Options", "nosniff");
+  if (env.SHIPSITE_ENVIRONMENT === "production") apiHeaders.set("X-Frame-Options", "DENY");
+  if (env.SHIPSITE_ENVIRONMENT !== "production") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
+  if (env.CF_VERSION_METADATA?.id) apiHeaders.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers: apiHeaders });
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -206,14 +220,17 @@ export default {
     if (canonical) return Response.redirect(canonical, 308);
     const pathname = new URL(request.url).pathname;
     if (pathname === "/api" || pathname.startsWith("/api/")) {
-      const apiResponse = await handleSiteApi(request, env, ctx);
-      const apiHeaders = new Headers(apiResponse.headers);
-      apiHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
-      apiHeaders.set("X-Content-Type-Options", "nosniff");
-      if (env.SHIPSITE_ENVIRONMENT === "production") apiHeaders.set("X-Frame-Options", "DENY");
-      if (env.SHIPSITE_ENVIRONMENT !== "production") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
-      if (env.CF_VERSION_METADATA?.id) apiHeaders.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
-      return new Response(apiResponse.body, { status: apiResponse.status, statusText: apiResponse.statusText, headers: apiHeaders });
+      // Platform kit first: sign-in broker routes when bound, then the Stripe
+      // relay (/api/pay/relay) which verifies its own signature before calling
+      // the shared fulfillment. Every other /api route stays on site handlers.
+      const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+      if (authResponse) return withApiHeaders(authResponse, env);
+      const relayResponse = await handleShipsiteRelay(request, env, {
+        projectId: env.SHIPSITE_PROJECT_ID,
+        fulfill: (event, e) => fulfillStripeEvent(event, e),
+      });
+      if (relayResponse) return withApiHeaders(relayResponse, env);
+      return withApiHeaders(await handleSiteApi(request, env, ctx), env);
     }
     const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
     const headers = new Headers(response.headers);

@@ -277,12 +277,126 @@ export async function handleCloudTranslate(request, env) {
 }
 
 // ---- Auth fallbacks (used when the sign-in broker is not bound) -------------
-export function authFallback(request, env) {
-  const p = new URL(request.url).pathname;
-  if (p === "/api/auth/me") return json(401, { signedIn: false });
-  if (p === "/api/auth/logout") {
-    return new Response(null, { status: 303, headers: { Location: "/", "Cache-Control": "no-store" } });
+// Sessions are the platform kit's shipsite_sessions rows
+// (token_hash = sha256 hex of the shipsite_session cookie token).
+const SESSION_COOKIE = "shipsite_session";
+const SESSION_HINT_COOKIE = "shipsite_session_hint";
+
+function wantsJson(request) {
+  const mode = (request.headers.get("sec-fetch-mode") || "").toLowerCase();
+  if (mode === "navigate" || mode === "nested-navigate") return false;
+  const accept = (request.headers.get("accept") || "").toLowerCase();
+  return accept.includes("application/json") && !accept.includes("text/html");
+}
+
+async function readSessionRow(request, env) {
+  if (!env.DB) return null;
+  const token = cookieValue(request, SESSION_COOKIE);
+  if (!token || !/^[A-Za-z0-9_-]{16,128}$/.test(token)) return null;
+  try {
+    const tokenHash = await sha256Hex(token);
+    const row = await env.DB.prepare(
+      "SELECT user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ? LIMIT 1"
+    ).bind(tokenHash).first();
+    if (!row) return null;
+    const raw = row.expires_at;
+    let exp = typeof raw === "number" ? raw : Date.parse(String(raw || ""));
+    if (typeof raw === "number" && exp < 1e12) exp *= 1000;
+    if (!Number.isFinite(exp) || exp <= Date.now()) return null;
+    return row;
+  } catch {
+    return null;
   }
-  if (p === "/api/auth/config" || p === "/api/auth/status") return json(200, { signedIn: false, google: false });
+}
+
+async function fallbackMe(request, env) {
+  const row = await readSessionRow(request, env);
+  if (!row) return json(401, { signedIn: false });
+  let name = null;
+  let picture = null;
+  try {
+    const identity = await env.DB.prepare(
+      "SELECT name, picture FROM shipsite_auth_identities WHERE user_sub = ? LIMIT 1"
+    ).bind(String(row.user_sub || "")).first();
+    if (identity) {
+      name = identity.name || null;
+      picture = identity.picture || null;
+    }
+  } catch { /* identity table is optional */ }
+  let plan = "free";
+  let subscription = false;
+  try {
+    const keys = [row.user_sub, row.user_email].filter((v) => typeof v === "string" && v.trim());
+    for (const key of keys) {
+      const sub = await env.DB.prepare(
+        "SELECT tier FROM subscriptions WHERE lower(account_id) = lower(?) AND status = 'active' ORDER BY updated_at_ms DESC LIMIT 1"
+      ).bind(key).first();
+      if (sub && sub.tier) {
+        plan = String(sub.tier);
+        subscription = true;
+        break;
+      }
+    }
+  } catch { /* plans table is optional */ }
+  return json(200, {
+    signedIn: true,
+    user: {
+      email: String(row.user_email || ""),
+      name,
+      picture,
+    },
+    plan,
+    subscription,
+  });
+}
+
+async function fallbackLogout(request, env) {
+  const token = cookieValue(request, SESSION_COOKIE);
+  if (token && env.DB) {
+    try {
+      const tokenHash = await sha256Hex(token);
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(tokenHash).run();
+    } catch { /* best-effort session cleanup */ }
+  }
+  const secure = new URL(request.url).protocol === "https:" ? " Secure;" : "";
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  headers.append("Set-Cookie", `${SESSION_COOKIE}=; Path=/;${secure} HttpOnly; SameSite=Lax; Max-Age=0`);
+  headers.append("Set-Cookie", `${SESSION_HINT_COOKIE}=; Path=/;${secure} SameSite=Lax; Max-Age=0`);
+  if (wantsJson(request)) {
+    headers.set("Content-Type", "application/json");
+    return new Response(JSON.stringify({ ok: true, signedIn: false }), { status: 200, headers });
+  }
+  headers.set("Location", new URL(request.url).origin + "/");
+  return new Response(null, { status: 303, headers });
+}
+
+// No direct Google OAuth flow is configured on this site: the platform broker
+// serves /api/auth/google/* itself while bound (handleShipsiteAuth). Without a
+// configured provider, sign-in says it is unavailable instead of dead-ending.
+function signInUnavailable(request) {
+  if (wantsJson(request)) return json(409, { error: "google_auth_not_configured" });
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: new URL(request.url).origin + "/?sign_in=google_auth_not_configured",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+export async function authFallback(request, env) {
+  const p = new URL(request.url).pathname;
+  if (p === "/api/auth/config" || p === "/api/auth/status") {
+    return json(200, { sign_in_ready: false });
+  }
+  if (p === "/api/auth/me") {
+    return await fallbackMe(request, env);
+  }
+  if (p === "/api/auth/logout") {
+    return await fallbackLogout(request, env);
+  }
+  if (p === "/api/auth/google/start" || p === "/api/auth/google/callback") {
+    return signInUnavailable(request);
+  }
   return json(404, { ok: false, error: "not_found" });
 }

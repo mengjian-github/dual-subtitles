@@ -106,6 +106,7 @@ export async function handleCheckout(request, env) {
     client_reference_id: orderId,
     metadata: meta,
     subscription_data: { metadata: meta },
+    payment_intent_data: { metadata: meta },
     line_items: [{
       quantity: 1,
       price_data: {
@@ -216,7 +217,7 @@ export async function handleCheckout(request, env) {
 
 export async function grantOrder(env, order, verified) {
   const now = Date.now();
-  try {
+  {
     const email = String(verified.email || order.email || "").trim().toLowerCase();
     const updated = await env.DB.prepare(
       "UPDATE orders SET status = 'paid', provider_subscription_id = ?, provider_customer_id = ?, email = COALESCE(email, ?), updated_at_ms = ? WHERE id = ? AND status != 'paid'"
@@ -245,8 +246,7 @@ export async function grantOrder(env, order, verified) {
         ...(pay.mode === "test" ? { test: true } : {}),
       });
     }
-  } catch (err) {
-    console.error("grant_failed", err && err.message);
+    return granted;
   }
 }
 
@@ -291,14 +291,119 @@ export async function handleReturn(request, env) {
 }
 
 // ---- Webhook ----------------------------------------------------------------
+function isBrowserNavigation(request) {
+  const mode = (request.headers.get("sec-fetch-mode") || "").toLowerCase();
+  const accept = (request.headers.get("accept") || "").toLowerCase();
+  const xrw = (request.headers.get("x-requested-with") || "").toLowerCase();
+  if (xrw === "fetch") return false;
+  if (mode === "navigate" || mode === "nested-navigate") return true;
+  return accept.includes("text/html") && mode !== "cors" && mode !== "same-origin";
+}
+
+// Apply an ALREADY VERIFIED Stripe event. Signature checks live in the callers:
+// /api/pay/webhook verifies STRIPE_WEBHOOK_SECRET first, and /api/pay/relay is
+// verified by the platform relay module before calling this. Dedupe is shared
+// by both paths (processed_events by event id, and business effects keyed by
+// order/subscription). Returns { received: true } only after every write commits;
+// throws on failure.
+export async function fulfillStripeEvent(event, env) {
+  if (!event || typeof event !== "object" || !event.id || !event.type) return false;
+  if (!env.DB) throw new Error("db_missing");
+  const type = event.type;
+  const obj = event.data?.object || {};
+  const projectOk =
+    !obj.metadata?.shipsite_project_id ||
+    !env.SHIPSITE_PROJECT_ID ||
+    obj.metadata.shipsite_project_id === env.SHIPSITE_PROJECT_ID;
+  if (!projectOk) return { received: true, ignored: "other_project" };
+
+  // Settled checkout sessions only: an unpaid session stays pending.
+  if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
+    if (obj.payment_status !== "paid") return { received: true, pending: true };
+  }
+
+  // Stripe event id dedupe shared by direct webhook and relay delivery.
+  const seen = await env.DB.prepare("SELECT event_id FROM processed_events WHERE event_id = ?").bind(event.id).first();
+  if (seen) return { received: true, duplicate: true };
+
+  try {
+    if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
+      const order = await env.DB.prepare("SELECT * FROM orders WHERE provider_session_id = ?").bind(obj.id).first();
+      const metaOrderId = obj.metadata?.shipsite_order_id || obj.metadata?.order_id || "";
+      const orderOk = order && (!metaOrderId || metaOrderId === order.id);
+      if (orderOk && order.status !== "paid") {
+        await grantOrder(env, order, {
+          subscriptionId: obj.subscription || null,
+          customerId: obj.customer || null,
+          email: obj.customer_details?.email || obj.customer_email || null,
+        });
+      }
+    } else if (type === "charge.refunded" && (obj.metadata?.order_id || obj.metadata?.shipsite_order_id)) {
+      const ref = obj.metadata.order_id || obj.metadata.shipsite_order_id;
+      const now = Date.now();
+      const refunded = await env.DB.prepare(
+        "UPDATE orders SET status = 'refunded', updated_at_ms = ? WHERE id = ? AND status != 'refunded'"
+      )
+        .bind(now, ref).run();
+      if (Number(refunded?.meta?.changes || 0) > 0) {
+        let order = null;
+        try {
+          order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(ref).first();
+        } catch { order = null; }
+        // A refund revokes the entitlement that purchase granted, so the
+        // account's plan and the tool quota stay in agreement.
+        if (order) {
+          if (order.provider_subscription_id) {
+            await env.DB.prepare(
+              "UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?"
+            ).bind(now, order.provider_subscription_id).run();
+          }
+          const keys = [order.account_id, order.email].filter((k) => typeof k === "string" && k.trim());
+          for (const key of keys) {
+            await env.DB.prepare(
+              "UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE lower(account_id) = lower(?)"
+            ).bind(now, key).run();
+          }
+        }
+        const pay = paymentEnv(env);
+        await recordServerEvent(env, "refund", "/pricing/", {
+          plan: order?.tier || obj.metadata?.shipsite_tier_id || "",
+          amount_usd: Number(obj.amount_refunded || 0) / 100,
+          provider: "stripe",
+          order_id: await orderDigest("stripe", order?.provider_session_id || obj.id),
+          ...(pay.mode === "test" ? { test: true } : {}),
+        });
+      }
+    } else if (type === "customer.subscription.deleted") {
+      await env.DB.prepare("UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?")
+        .bind(Date.now(), obj.id).run();
+    } else if (type === "customer.subscription.updated") {
+      await env.DB.prepare(
+        "UPDATE subscriptions SET status = ?, current_period_end_ms = ?, updated_at_ms = ? WHERE provider_subscription_id = ?"
+      )
+        .bind(obj.status || "active", obj.current_period_end ? obj.current_period_end * 1000 : null, Date.now(), obj.id)
+        .run();
+    }
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO processed_events (event_id, type, processed_at_ms) VALUES (?, ?, ?)"
+    ).bind(event.id, type, Date.now()).run();
+    return { received: true };
+  } catch (err) {
+    console.error("webhook_apply_failed", err && err.message);
+    throw err;
+  }
+}
+
 export async function handleWebhook(request, env) {
   const pay = paymentEnv(env);
   const raw = await request.text();
-  // Direct Stripe delivery is disabled on an unregistered preview. Never use a live secret there.
+  // Direct Stripe delivery is disabled on an unregistered preview without grants,
+  // and test and live webhook secrets never cross environments.
   const preview = env.SHIPSITE_ENVIRONMENT === "preview";
+  const production = env.SHIPSITE_ENVIRONMENT === "production";
   const secret = preview
     ? env.PAYMENT_TEST_WEBHOOK_SECRET || env.STRIPE_TEST_WEBHOOK_SECRET
-    : env.SHIPSITE_ENVIRONMENT === "production" ? pay.webhookSecret || env.STRIPE_WEBHOOK_SECRET : undefined;
+    : production ? pay.webhookSecret || env.STRIPE_WEBHOOK_SECRET : undefined;
   if (!secret) {
     if (preview) return json(403, { ok: false, error: "direct_webhook_disabled" });
     return json(503, { ok: false, error: "webhook_not_configured" });
@@ -308,72 +413,31 @@ export async function handleWebhook(request, env) {
   let event = null;
   try { event = JSON.parse(raw); } catch { return json(400, { ok: false, error: "invalid_json" }); }
   if (!event || !event.id || !event.type) return json(400, { ok: false, error: "invalid_event" });
-  if (!env.DB) return json(200, { ok: true, received: true });
+  // Separate test and live delivery: production accepts only live events, and
+  // any non-production environment accepts only test events.
+  if (production && event.livemode !== true) return json(400, { ok: false, error: "livemode_required" });
+  if (!production && event.livemode === true) return json(400, { ok: false, error: "test_mode_required" });
+  if (!env.DB) return json(503, { ok: false, error: "webhook_db_missing" });
   try {
-    const seen = await env.DB.prepare("SELECT event_id FROM processed_events WHERE event_id = ?").bind(event.id).first();
-    if (seen) return json(200, { ok: true, duplicate: true });
-    await env.DB.prepare("INSERT INTO processed_events (event_id, type, processed_at_ms) VALUES (?, ?, ?)")
-      .bind(event.id, event.type, Date.now()).run();
-  } catch (err) {
-    console.error("webhook_dedupe_failed", err && err.message);
-  }
-  const obj = event.data?.object || {};
-  const projectOk =
-    !obj.metadata?.shipsite_project_id ||
-    !env.SHIPSITE_PROJECT_ID ||
-    obj.metadata.shipsite_project_id === env.SHIPSITE_PROJECT_ID;
-  if (!projectOk) return json(200, { ok: true, ignored: "other_project" });
-  try {
-    if (event.type === "checkout.session.completed") {
-      const order = await env.DB.prepare("SELECT * FROM orders WHERE provider_session_id = ?").bind(obj.id).first();
-      if (order && order.status !== "paid") {
-        await grantOrder(env, order, {
-          subscriptionId: obj.subscription || null,
-          customerId: obj.customer || null,
-          email: obj.customer_details?.email || obj.customer_email || null,
-        });
-      }
-    } else if (event.type === "charge.refunded" && (obj.metadata?.order_id || obj.metadata?.shipsite_order_id)) {
-      const ref = obj.metadata.order_id || obj.metadata.shipsite_order_id;
-      const refunded = await env.DB.prepare(
-        "UPDATE orders SET status = 'refunded', updated_at_ms = ? WHERE id = ? AND status != 'refunded'"
-      )
-        .bind(Date.now(), ref).run();
-      if (Number(refunded?.meta?.changes || 0) > 0) {
-        let order = null;
-        try {
-          order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(ref).first();
-        } catch { order = null; }
-        await recordServerEvent(env, "refund", "/pricing/", {
-          plan: order?.tier || obj.metadata?.shipsite_tier_id || "",
-          amount_usd: Number(obj.amount_refunded || 0) / 100,
-          provider: "stripe",
-          order_id: await orderDigest("stripe", order?.provider_session_id || obj.id),
-          ...(pay.mode === "test" ? { test: true } : {}),
-        });
-      }
-    } else if (event.type === "customer.subscription.deleted") {
-      await env.DB.prepare("UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?")
-        .bind(Date.now(), obj.id).run();
-    } else if (event.type === "customer.subscription.updated") {
-      await env.DB.prepare(
-        "UPDATE subscriptions SET status = ?, current_period_end_ms = ?, updated_at_ms = ? WHERE provider_subscription_id = ?"
-      )
-        .bind(obj.status || "active", obj.current_period_end ? obj.current_period_end * 1000 : null, Date.now(), obj.id)
-        .run();
+    const result = await fulfillStripeEvent(event, env);
+    if (!result || result.received !== true) {
+      return json(500, { ok: false, error: "webhook_apply_failed" });
     }
-  } catch (err) {
-    console.error("webhook_apply_failed", err && err.message);
+    return json(200, { ok: true, ...result });
+  } catch {
     return json(500, { ok: false, error: "webhook_apply_failed" });
   }
-  return json(200, { ok: true });
 }
 
 // ---- Portal -----------------------------------------------------------------
 export async function handlePortal(request, env) {
   const pay = paymentEnv(env);
+  const browserNav = isBrowserNavigation(request);
   if (!pay.secret || pay.provider !== "stripe") {
-    return htmlPage(503, "Billing portal is not available", "Payments are not connected on this site right now.", "/pricing/");
+    if (browserNav) {
+      return htmlPage(200, "Billing portal is not available", "Payments are not connected on this site right now.", "/pricing/");
+    }
+    return json(503, { ok: false, error: "billing_portal_unavailable" });
   }
   let customerId = cookieValue(request, "ds_customer") || new URL(request.url).searchParams.get("customer") || "";
   if (!customerId && env.DB) {
@@ -392,12 +456,15 @@ export async function handlePortal(request, env) {
     }
   }
   if (!customerId) {
-    return htmlPage(
-      400,
-      "No billing account found",
-      "Open this page from the browser you subscribed with, or write to us through the contact form and we will help.",
-      "/contact/"
-    );
+    if (browserNav) {
+      return htmlPage(
+        200,
+        "No billing account found",
+        "Open this page from the browser you subscribed with, or write to us through the contact form and we will help.",
+        "/contact/"
+      );
+    }
+    return json(400, { ok: false, error: "no_billing_account" });
   }
   const origin = siteOrigin(request, env);
   const portal = await stripe(pay.secret, "POST", "billing_portal/sessions", {
@@ -405,12 +472,15 @@ export async function handlePortal(request, env) {
     return_url: `${origin}/pricing/`,
   });
   if (!portal.ok || !portal.data?.url) {
-    return htmlPage(
-      502,
-      "Billing portal could not open",
-      "The payment provider did not respond. Please try again shortly.",
-      "/contact/"
-    );
+    if (browserNav) {
+      return htmlPage(
+        200,
+        "Billing portal could not open",
+        "The payment provider did not respond. Please try again shortly.",
+        "/contact/"
+      );
+    }
+    return json(502, { ok: false, error: "billing_portal_failed" });
   }
   return new Response(null, { status: 303, headers: { Location: portal.data.url, "Cache-Control": "no-store" } });
 }

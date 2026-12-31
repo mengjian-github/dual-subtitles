@@ -10,7 +10,16 @@ import {
   newId,
   siteOrigin,
   cookieValue,
+  recordServerEvent,
 } from "./core.mjs";
+
+// Stable provider-order digest shared by checkout_started, purchase and refund.
+async function orderDigest(provider, reference) {
+  const bytes = new TextEncoder().encode(String(reference || ""));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${provider}_order_${hex.slice(0, 32)}`;
+}
 
 // ---- Signed-in buyer binding ------------------------------------------------
 // The platform auth kit stores sessions as shipsite_sessions(token_hash=sha256(token)).
@@ -119,23 +128,45 @@ export async function handleCheckout(request, env) {
   } catch (err) {
     console.error("order_store_failed", err && err.message);
   }
+  await recordServerEvent(env, "checkout_started", "/pricing/", {
+    plan_id: planId,
+    ...(isIntro ? { offer_id: "pro-intro" } : {}),
+    variant: "checkout",
+    moment: "pricing",
+    provider: "stripe",
+    order_id: await orderDigest("stripe", session.data.id),
+  });
   return new Response(null, { status: 303, headers: { Location: session.data.url, "Cache-Control": "no-store" } });
 }
 
 export async function grantOrder(env, order, verified) {
   const now = Date.now();
   try {
-    await env.DB.prepare(
-      "UPDATE orders SET status = 'paid', provider_subscription_id = ?, provider_customer_id = ?, updated_at_ms = ? WHERE id = ?"
+    const updated = await env.DB.prepare(
+      "UPDATE orders SET status = 'paid', provider_subscription_id = ?, provider_customer_id = ?, updated_at_ms = ? WHERE id = ? AND status != 'paid'"
     )
       .bind(verified.subscriptionId || null, verified.customerId || null, now, order.id)
       .run();
+    const granted = Number(updated?.meta?.changes || 0) > 0;
     const ownerKey = order.account_id || verified.customerId || order.email || order.id;
     await env.DB.prepare(
       "INSERT INTO subscriptions (account_id, tier, period, status, provider_subscription_id, provider_customer_id, updated_at_ms) VALUES (?, ?, ?, 'active', ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET tier = excluded.tier, period = excluded.period, status = 'active', provider_subscription_id = excluded.provider_subscription_id, provider_customer_id = excluded.provider_customer_id, updated_at_ms = excluded.updated_at_ms"
     )
       .bind(ownerKey, order.tier, order.period, verified.subscriptionId || null, verified.customerId || null, now)
       .run();
+    if (granted) {
+      const pay = paymentEnv(env);
+      await recordServerEvent(env, "purchase", "/pricing/", {
+        plan: order.tier,
+        amount_usd: Number(order.amount_cents || 0) / 100,
+        provider: "stripe",
+        order_id: await orderDigest("stripe", order.provider_session_id),
+        ...(order.tier === "pro" && order.period === "monthly" && Number(order.amount_cents) === 200
+          ? { offer: "pro-intro" }
+          : {}),
+        ...(pay.mode === "test" ? { test: true } : {}),
+      });
+    }
   } catch (err) {
     console.error("grant_failed", err && err.message);
   }
@@ -217,8 +248,24 @@ export async function handleWebhook(request, env) {
         await grantOrder(env, order, { subscriptionId: obj.subscription || null, customerId: obj.customer || null });
       }
     } else if (event.type === "charge.refunded" && (obj.metadata?.order_id || obj.metadata?.shipsite_order_id)) {
-      await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at_ms = ? WHERE id = ?")
-        .bind(Date.now(), obj.metadata.order_id || obj.metadata.shipsite_order_id).run();
+      const ref = obj.metadata.order_id || obj.metadata.shipsite_order_id;
+      const refunded = await env.DB.prepare(
+        "UPDATE orders SET status = 'refunded', updated_at_ms = ? WHERE id = ? AND status != 'refunded'"
+      )
+        .bind(Date.now(), ref).run();
+      if (Number(refunded?.meta?.changes || 0) > 0) {
+        let order = null;
+        try {
+          order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(ref).first();
+        } catch { order = null; }
+        await recordServerEvent(env, "refund", "/pricing/", {
+          plan: order?.tier || obj.metadata?.shipsite_tier_id || "",
+          amount_usd: Number(obj.amount_refunded || 0) / 100,
+          provider: "stripe",
+          order_id: await orderDigest("stripe", order?.provider_session_id || obj.id),
+          ...(pay.mode === "test" ? { test: true } : {}),
+        });
+      }
     } else if (event.type === "customer.subscription.deleted") {
       await env.DB.prepare("UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?")
         .bind(Date.now(), obj.id).run();

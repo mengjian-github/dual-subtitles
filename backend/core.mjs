@@ -251,6 +251,51 @@ export async function handleContact(request, env) {
 
 // ---- Analytics events -------------------------------------------------------
 const PRIVATE_EVENT_KEYS = new Set(["sid", "attempt_id", "checkout_ref", "checkout_id", "session_id", "email"]);
+// Events only the Worker may record (after verified payment work). A page
+// posting one of these is rejected instead of stored.
+const SERVER_ONLY_EVENTS = new Set([
+  "trial_task",
+  "purchase",
+  "refund",
+  "paid_task",
+  "checkout_started",
+  "checkout_completed",
+  "checkout_expired",
+  "payment_failed",
+  "checkout_error",
+]);
+const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
+
+function eventHex(bytes = 8) {
+  const buf = crypto.getRandomValues(new Uint8Array(bytes));
+  return Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// One helper for server-recorded events. IDs are "evs_" + 16 lower hex.
+export async function recordServerEvent(env, name, path, props) {
+  if (!env?.DB || !name) return "";
+  const id = "evs_" + eventHex(8);
+  const safeProps = {};
+  if (props && typeof props === "object" && !Array.isArray(props)) {
+    for (const [k, v] of Object.entries(props)) {
+      if (PRIVATE_EVENT_KEYS.has(k)) continue;
+      if (v === undefined || v === null || typeof v === "function") continue;
+      safeProps[k] = v;
+    }
+  }
+  if (env.SHIPSITE_EVENT_VERSION) safeProps.site_version_id = env.SHIPSITE_EVENT_VERSION;
+  try {
+    await env.DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
+    )
+      .bind(id, name, typeof path === "string" ? path.slice(0, 300) : "/", JSON.stringify(safeProps), new Date().toISOString(), "")
+      .run();
+  } catch (err) {
+    console.error("server_event_store_failed", name, err && err.message);
+    return "";
+  }
+  return id;
+}
 
 export async function handleEvents(request, env) {
   const body = await readJson(request);
@@ -258,9 +303,10 @@ export async function handleEvents(request, env) {
     return json(400, { ok: false, error: "invalid_event" });
   }
   const name = body.name.slice(0, 80);
-  if (name === "trial_task") return json(400, { ok: false, error: "rejected_event" });
+  if (!EVENT_NAME_RE.test(name)) return json(400, { ok: false, error: "invalid_event_name" });
+  if (SERVER_ONLY_EVENTS.has(name)) return json(400, { ok: false, error: "rejected_event" });
   const path = typeof body.path === "string" ? body.path.slice(0, 300) : "";
-  // Aggregate mode: never retain session or attempt identifiers.
+  // Aggregate mode: never retain session or attempt identifiers in props.
   const props = {};
   if (body.props && typeof body.props === "object" && !Array.isArray(body.props)) {
     for (const [k, v] of Object.entries(body.props)) {
@@ -270,10 +316,14 @@ export async function handleEvents(request, env) {
     }
   }
   if (env.SHIPSITE_EVENT_VERSION) props.site_version_id = env.SHIPSITE_EVENT_VERSION;
+  const sid = typeof body.sid === "string" ? body.sid.slice(0, 64) : "";
   if (env.DB) {
     try {
-      await env.DB.prepare("INSERT INTO shipsite_events (name, path, props, created_at_ms) VALUES (?, ?, ?, ?)")
-        .bind(name, path, JSON.stringify(props), Date.now()).run();
+      await env.DB.prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
+      )
+        .bind("evt_" + eventHex(8), name, path, JSON.stringify(props), new Date().toISOString(), sid)
+        .run();
     } catch (err) {
       console.error("event_store_failed", err && err.message);
     }

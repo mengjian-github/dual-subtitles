@@ -68,6 +68,62 @@ export async function claimEmailPlan(env, accountId, email) {
   }
 }
 
+// The intro offer is for a first-time customer only. Apply it only when this
+// project has no earlier paid order for the buyer and the Stripe customer
+// (when known) has never been billed.
+async function isFirstTimeBuyer(request, env, pay, accountId, email) {
+  if (env.DB) {
+    try {
+      if (accountId) {
+        const row = await env.DB.prepare(
+          "SELECT id FROM orders WHERE account_id = ? AND status IN ('paid', 'refunded') LIMIT 1"
+        ).bind(accountId).first();
+        if (row) return false;
+      }
+      if (email) {
+        const row = await env.DB.prepare(
+          "SELECT id FROM orders WHERE lower(email) = lower(?) AND status IN ('paid', 'refunded') LIMIT 1"
+        ).bind(email).first();
+        if (row) return false;
+      }
+    } catch { /* fall through to the provider check */ }
+  }
+  const customerId = cookieValue(request, "ds_customer");
+  if (customerId && pay.secret) {
+    try {
+      const subs = await stripe(pay.secret, "GET", `subscriptions?customer=${encodeURIComponent(customerId)}&status=all&limit=1`);
+      if (subs.ok && (subs.data?.data || []).length > 0) return false;
+      const invoices = await stripe(pay.secret, "GET", `invoices?customer=${encodeURIComponent(customerId)}&status=paid&limit=1`);
+      if (invoices.ok && (invoices.data?.data || []).length > 0) return false;
+    } catch { /* unknown history keeps the first-purchase default */ }
+  }
+  return true;
+}
+
+// The intro offer is a one-time coupon, and Stripe enforces "first purchase
+// only" through a promotion code restriction so a returning buyer cannot
+// redeem it again. Falls back to the coupon alone (still gated by
+// isFirstTimeBuyer) when the account cannot make promotion codes.
+async function introDiscount(pay, couponId) {
+  try {
+    const list = await stripe(
+      pay.secret,
+      "GET",
+      `promotion_codes?coupon=${encodeURIComponent(couponId)}&limit=100`
+    );
+    const found = (list.ok ? list.data?.data || [] : []).find(
+      (p) => p && p.active !== false && p.restrictions?.first_time_transaction === true
+    );
+    if (found?.id) return { promotion_code: found.id };
+    const created = await stripe(pay.secret, "POST", "promotion_codes", {
+      coupon: couponId,
+      restrictions: { first_time_transaction: true },
+    });
+    if (created.ok && created.data?.id) return { promotion_code: created.data.id };
+  } catch { /* fall back to the coupon alone */ }
+  return { coupon: couponId };
+}
+
 // ---- Checkout ---------------------------------------------------------------
 export async function handleCheckout(request, env) {
   const url = new URL(request.url);
@@ -91,7 +147,9 @@ export async function handleCheckout(request, env) {
   const returnPath = "/?paid=1";
   const tier = TIERS[plan.tier];
   const isIntro = plan.tier === "pro" && plan.period === "monthly" && plan.introAmountCents;
-  const accountId = await sessionAccountId(request, env);
+  const identity = await sessionIdentity(request, env);
+  const accountId = identity.id;
+  const introEligible = isIntro ? await isFirstTimeBuyer(request, env, pay, accountId, identity.email) : false;
   const meta = {
     shipsite_project_id: env.SHIPSITE_PROJECT_ID || "",
     shipsite_tier_id: planId,
@@ -116,8 +174,8 @@ export async function handleCheckout(request, env) {
       },
     }],
   };
-  if (isIntro) {
-    // First-month $2: a one-time coupon.
+  if (introEligible) {
+    // First-month $2: a one-time coupon for first-time buyers only.
     const couponId = `ds-pro-intro-${pay.mode}`;
     const existing = await stripe(pay.secret, "GET", `coupons/${encodeURIComponent(couponId)}`);
     if (!existing.ok) {
@@ -130,7 +188,7 @@ export async function handleCheckout(request, env) {
         metadata: { shipsite_project_id: env.SHIPSITE_PROJECT_ID || "", shipsite_tier_id: "pro-intro" },
       });
     }
-    params.discounts = [{ coupon: couponId }];
+    params.discounts = [await introDiscount(pay, couponId)];
   }
   let session = await stripe(pay.secret, "POST", "checkout/sessions", params);
   if (!session.ok || !session.data?.id || !session.data?.url) {
@@ -161,7 +219,7 @@ export async function handleCheckout(request, env) {
       if (freshCoupon.ok) {
         session = await stripe(pay.secret, "POST", "checkout/sessions", {
           ...params,
-          discounts: [{ coupon: retryCouponId }],
+          discounts: [await introDiscount(pay, retryCouponId)],
         });
         if (!session.ok) {
           const retryError = session.data?.error || {};
@@ -299,6 +357,84 @@ function isBrowserNavigation(request) {
   return accept.includes("text/html") && mode !== "cors" && mode !== "same-origin";
 }
 
+// Locate this project's saved order behind a refund event. Refund and charge
+// objects often carry no order metadata (subscription charges inherit none),
+// so resolve through metadata, then invoice, subscription or customer.
+async function resolveRefundOrder(env, obj, type) {
+  const lookupByRef = async (ref) => {
+    if (!ref) return null;
+    try {
+      return await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(ref).first();
+    } catch { return null; }
+  };
+  let order = await lookupByRef(obj?.metadata?.order_id || obj?.metadata?.shipsite_order_id || "");
+  if (order) return order;
+  const pay = paymentEnv(env);
+  let charge = obj;
+  if (type !== "charge.refunded" && pay.secret) {
+    const chargeId = typeof obj.charge === "string" ? obj.charge : obj.charge?.id || "";
+    if (chargeId) {
+      const res = await stripe(pay.secret, "GET", `charges/${encodeURIComponent(chargeId)}`);
+      if (res.ok && res.data) charge = res.data;
+    }
+  }
+  order = await lookupByRef(charge?.metadata?.order_id || charge?.metadata?.shipsite_order_id || "");
+  if (order) return order;
+  const invoiceId = typeof charge?.invoice === "string" ? charge.invoice : charge?.invoice?.id || "";
+  let subscriptionId = "";
+  if (invoiceId && pay.secret) {
+    const inv = await stripe(pay.secret, "GET", `invoices/${encodeURIComponent(invoiceId)}`);
+    if (inv.ok && inv.data) {
+      const invMeta = inv.data.subscription_details?.metadata || inv.data.metadata || {};
+      order = await lookupByRef(invMeta.order_id || invMeta.shipsite_order_id || "");
+      if (order) return order;
+      subscriptionId = typeof inv.data.subscription === "string" ? inv.data.subscription : inv.data.subscription?.id || "";
+    }
+  }
+  if (subscriptionId) {
+    try {
+      order = await env.DB.prepare(
+        "SELECT * FROM orders WHERE provider_subscription_id = ? ORDER BY created_at_ms DESC LIMIT 1"
+      ).bind(subscriptionId).first();
+    } catch { order = null; }
+    if (order) return order;
+  }
+  const customerId = typeof charge?.customer === "string" ? charge.customer : charge?.customer?.id || "";
+  if (customerId) {
+    try {
+      order = await env.DB.prepare(
+        "SELECT * FROM orders WHERE provider_customer_id = ? AND status = 'paid' ORDER BY created_at_ms DESC LIMIT 1"
+      ).bind(customerId).first();
+    } catch { order = null; }
+  }
+  return order || null;
+}
+
+// Stripe subscription statuses collapse onto the states the plan reads: an
+// active plan, a payment problem, or an ended plan.
+function normalizeSubscriptionStatus(status) {
+  const s = String(status || "").toLowerCase();
+  if (s === "active" || s === "trialing") return "active";
+  if (s === "canceled" || s === "incomplete_expired") return "canceled";
+  if (s === "past_due" || s === "unpaid" || s === "paused" || s === "incomplete") return "past_due";
+  return s || "active";
+}
+
+// Map a Stripe price back to this site's approved tier and period so a plan
+// change moves the buyer to the tier they now pay for.
+function planFromStripePrice(price) {
+  if (!price || typeof price !== "object") return null;
+  const amount = Number(price.unit_amount || 0);
+  const interval = String(price.recurring?.interval || "");
+  const period = interval === "year" ? "yearly" : interval === "month" ? "monthly" : "";
+  if (!amount || !period) return null;
+  for (const [id, p] of Object.entries(CHECKOUT_PLANS)) {
+    if (id === "free" || !p || !p.tier || p.tier === "free") continue;
+    if (p.amountCents === amount && p.period === period) return { tier: p.tier, period: p.period };
+  }
+  return null;
+}
+
 // Apply an ALREADY VERIFIED Stripe event. Signature checks live in the callers:
 // /api/pay/webhook verifies STRIPE_WEBHOOK_SECRET first, and /api/pay/relay is
 // verified by the platform relay module before calling this. Dedupe is shared
@@ -329,7 +465,10 @@ export async function fulfillStripeEvent(event, env) {
     if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
       const order = await env.DB.prepare("SELECT * FROM orders WHERE provider_session_id = ?").bind(obj.id).first();
       const metaOrderId = obj.metadata?.shipsite_order_id || obj.metadata?.order_id || "";
-      const orderOk = order && (!metaOrderId || metaOrderId === order.id);
+      const metaTier = obj.metadata?.shipsite_tier_id || "";
+      const currencyOk = !obj.currency || obj.currency === "usd";
+      const orderOk = order && (!metaOrderId || metaOrderId === order.id) &&
+        (!metaTier || metaTier === order.tier) && currencyOk;
       if (orderOk && order.status !== "paid") {
         await grantOrder(env, order, {
           subscriptionId: obj.subscription || null,
@@ -337,51 +476,84 @@ export async function fulfillStripeEvent(event, env) {
           email: obj.customer_details?.email || obj.customer_email || null,
         });
       }
-    } else if (type === "charge.refunded" && (obj.metadata?.order_id || obj.metadata?.shipsite_order_id)) {
-      const ref = obj.metadata.order_id || obj.metadata.shipsite_order_id;
-      const now = Date.now();
-      const refunded = await env.DB.prepare(
-        "UPDATE orders SET status = 'refunded', updated_at_ms = ? WHERE id = ? AND status != 'refunded'"
-      )
-        .bind(now, ref).run();
-      if (Number(refunded?.meta?.changes || 0) > 0) {
-        let order = null;
-        try {
-          order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(ref).first();
-        } catch { order = null; }
-        // A refund revokes the entitlement that purchase granted, so the
-        // account's plan and the tool quota stay in agreement.
-        if (order) {
-          if (order.provider_subscription_id) {
-            await env.DB.prepare(
-              "UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?"
-            ).bind(now, order.provider_subscription_id).run();
+    } else if (type === "charge.refunded" || type === "refund.created" || type === "refund.updated") {
+      const refundId = type === "charge.refunded" ? "" : String(obj.id || "");
+      const refundSettled = type === "charge.refunded" || obj.status === "succeeded";
+      if (refundSettled) {
+        let refundSeen = false;
+        if (refundId) {
+          const seen = await env.DB.prepare("SELECT event_id FROM processed_events WHERE event_id = ?")
+            .bind(`refund:${refundId}`).first();
+          refundSeen = Boolean(seen);
+        }
+        if (!refundSeen) {
+          const order = await resolveRefundOrder(env, obj, type);
+          if (order) {
+            const now = Date.now();
+            const refunded = await env.DB.prepare(
+              "UPDATE orders SET status = 'refunded', updated_at_ms = ? WHERE id = ? AND status != 'refunded'"
+            )
+              .bind(now, order.id).run();
+            if (Number(refunded?.meta?.changes || 0) > 0) {
+              // A refund revokes the entitlement that purchase granted, so the
+              // account's plan and the tool quota stay in agreement.
+              if (order.provider_subscription_id) {
+                await env.DB.prepare(
+                  "UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?"
+                ).bind(now, order.provider_subscription_id).run();
+              }
+              const keys = [order.account_id, order.email].filter((k) => typeof k === "string" && k.trim());
+              for (const key of keys) {
+                await env.DB.prepare(
+                  "UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE lower(account_id) = lower(?)"
+                ).bind(now, key).run();
+              }
+              const pay = paymentEnv(env);
+              await recordServerEvent(env, "refund", "/pricing/", {
+                plan: order.tier || obj.metadata?.shipsite_tier_id || "",
+                amount_usd: (type === "charge.refunded" ? Number(obj.amount_refunded || 0) : Number(obj.amount || 0)) / 100,
+                provider: "stripe",
+                order_id: await orderDigest("stripe", order.provider_session_id || obj.id),
+                ...(pay.mode === "test" ? { test: true } : {}),
+              });
+            }
           }
-          const keys = [order.account_id, order.email].filter((k) => typeof k === "string" && k.trim());
-          for (const key of keys) {
+          if (refundId) {
             await env.DB.prepare(
-              "UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE lower(account_id) = lower(?)"
-            ).bind(now, key).run();
+              "INSERT OR IGNORE INTO processed_events (event_id, type, processed_at_ms) VALUES (?, ?, ?)"
+            ).bind(`refund:${refundId}`, "refund_marker", Date.now()).run();
           }
         }
-        const pay = paymentEnv(env);
-        await recordServerEvent(env, "refund", "/pricing/", {
-          plan: order?.tier || obj.metadata?.shipsite_tier_id || "",
-          amount_usd: Number(obj.amount_refunded || 0) / 100,
-          provider: "stripe",
-          order_id: await orderDigest("stripe", order?.provider_session_id || obj.id),
-          ...(pay.mode === "test" ? { test: true } : {}),
-        });
       }
     } else if (type === "customer.subscription.deleted") {
       await env.DB.prepare("UPDATE subscriptions SET status = 'canceled', updated_at_ms = ? WHERE provider_subscription_id = ?")
         .bind(Date.now(), obj.id).run();
-    } else if (type === "customer.subscription.updated") {
+    } else if (type === "customer.subscription.created" || type === "customer.subscription.updated") {
+      const now = Date.now();
+      const status = normalizeSubscriptionStatus(obj.status);
       await env.DB.prepare(
         "UPDATE subscriptions SET status = ?, current_period_end_ms = ?, updated_at_ms = ? WHERE provider_subscription_id = ?"
       )
-        .bind(obj.status || "active", obj.current_period_end ? obj.current_period_end * 1000 : null, Date.now(), obj.id)
+        .bind(status, obj.current_period_end ? obj.current_period_end * 1000 : null, now, obj.id)
         .run();
+      const nextPlan = planFromStripePrice(obj.items?.data?.[0]?.price);
+      if (nextPlan && status === "active") {
+        await env.DB.prepare(
+          "UPDATE subscriptions SET tier = ?, period = ?, updated_at_ms = ? WHERE provider_subscription_id = ?"
+        )
+          .bind(nextPlan.tier, nextPlan.period, now, obj.id)
+          .run();
+      }
+    } else if (type === "invoice.paid") {
+      // A renewal keeps the subscription active and advances its paid period;
+      // the first purchase is granted by checkout.session.completed instead.
+      if (obj.billing_reason === "subscription_cycle" && obj.subscription) {
+        const subId = typeof obj.subscription === "string" ? obj.subscription : obj.subscription.id;
+        const periodEnd = obj.lines?.data?.[0]?.period?.end || null;
+        await env.DB.prepare(
+          "UPDATE subscriptions SET status = 'active', current_period_end_ms = COALESCE(?, current_period_end_ms), updated_at_ms = ? WHERE provider_subscription_id = ?"
+        ).bind(periodEnd ? periodEnd * 1000 : null, Date.now(), subId).run();
+      }
     }
     await env.DB.prepare(
       "INSERT OR IGNORE INTO processed_events (event_id, type, processed_at_ms) VALUES (?, ?, ?)"

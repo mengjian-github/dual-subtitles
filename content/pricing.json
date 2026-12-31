@@ -12,15 +12,15 @@
       "items": [
         {
           "title": "Free — $0",
-          "body": "Merge two SRT or VTT files into bilingual subtitles, or translate on your device, one file per run. No sign-in, no count. [Open the tool](/)."
+          "body": "Everything runs in your browser with nothing to install or count. [Open the tool](/)."
         },
         {
           "title": "Pro — $2 for your first month, then $9/month",
-          "body": "New customers only. 80 cloud-translated subtitle files a month, up to 300 cues each, billed monthly; $90 a year for the same 80 files a month. Includes ASS export and batch processing."
+          "body": "New customers only: $2 for your first month, then $9/month; $90 a year for the same monthly allowance."
         },
         {
           "title": "Studio — $19/month",
-          "body": "250 cloud-translated subtitle files a month, up to 300 cues each, billed monthly. Yearly billing is $190 a year for the same 250 files a month. For a channel, course or season paced to sell."
+          "body": "Billed monthly at $19/month, or $190 a year for the same monthly allowance."
         }
       ]
     },
@@ -106,7 +106,7 @@
     },
     {
       "question": "Can I cancel at any time?",
-      "answer": "Yes. Cancelling stops the next charge, and the cloud files you already paid for stay usable until the end of the period. The [refund policy](/refund/) sets out what is refunded when."
+      "answer": "Yes. Use the Manage subscription button on this page to open the billing portal, where you can cancel or change your plan. Cancelling stops the next charge, and the cloud files you already paid for stay usable until the end of the period. The [refund policy](/refund/) sets out what is refunded when."
     },
     {
       "question": "How do the yearly plans compare?",

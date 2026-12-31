@@ -329,15 +329,18 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
   }, []);
 
   const useSample = () => {
-    setOriginal({ name: "evening-screening.en.srt", text: SAMPLE_ORIGINAL, cues: parseSubtitles(SAMPLE_ORIGINAL) });
-    setTranslation({ name: "evening-screening.fr.srt", text: SAMPLE_TRANSLATION, cues: parseSubtitles(SAMPLE_TRANSLATION) });
-    setResult(null);
-    setState("idle");
+    const sampleOriginal = { name: "evening-screening.en.srt", text: SAMPLE_ORIGINAL, cues: parseSubtitles(SAMPLE_ORIGINAL) };
+    const sampleTranslation = { name: "evening-screening.fr.srt", text: SAMPLE_TRANSLATION, cues: parseSubtitles(SAMPLE_TRANSLATION) };
+    setOriginal(sampleOriginal);
+    setTranslation(sampleTranslation);
     setErrorCode("");
     setSample(true);
     setStatus(t("sampleNotice"));
     stopPlayback();
     setCurrentTime(0);
+    const merged = mergeCues(sampleOriginal.cues, sampleTranslation.cues, 0);
+    setResult({ cues: merged, text: formatSubtitles(merged, format, order), format, base: baseName(sampleOriginal.name) });
+    setState("success");
   };
 
   const startOver = () => {
@@ -514,14 +517,17 @@ export function MergeTool({ strings }: { strings: UiStrings }) {
         >
           {state === "working" ? t("working") : ready ? t("startMerge") : t("startEmpty")}
         </button>
-        <button type="button" className="ds-link" onClick={useSample} data-shipsite-sample>
-          {t("trySample")}
-        </button>
         {result || original || translation ? (
           <button type="button" className="ds-link" onClick={startOver} data-tool-action="reset">
             {t("startOver")}
           </button>
         ) : null}
+      </div>
+
+      <div className="ds-sample-row">
+        <button type="button" className="ds-link" onClick={useSample} data-shipsite-sample>
+          {t("trySample")}
+        </button>
       </div>
 
       <p className="ds-status" role="status" aria-live="polite" data-tone={state === "error" ? "error" : state === "success" ? "ok" : undefined}>

@@ -23,19 +23,19 @@
       "items": [
         {
           "title": "Video",
-          "body": "An optional local video in MP4, WebM or MOV. It plays beside the subtitles as the video preview and never leaves your device."
+          "body": "An optional local video in MP4, WebM or MOV. It plays beside the subtitles as the preview and never leaves your device."
         },
         {
           "title": "Subtitles",
-          "body": "One SRT or VTT file to translate, or two to merge. Both are plain text, so they are read on the spot with nothing to upload."
+          "body": "One SRT or VTT file to translate, or two to merge. Both are plain text, read on the spot with nothing to upload."
         },
         {
           "title": "Order",
-          "body": "Add the video and both subtitle files in one drop. Dual Subtitles assigns them by the order offered and shows the assignment, so you can swap the two subtitle files before the first run."
+          "body": "Drop the video and both subtitle files at once. Dual Subtitles assigns them in the order offered and shows the assignment, so you can swap the two subtitle files before the first run."
         },
         {
           "title": "What it reads",
-          "body": "SRT index numbers are renumbered on export and subtitle blocks such as NOTE or STYLE in a VTT file are ignored. Realign a VTT that begins with a byte order mark, and check for sub-second overlap when a file looks like it drifted."
+          "body": "SRT index numbers are renumbered on export and VTT blocks such as NOTE or STYLE are ignored. Realign an odd VTT that begins with a byte order mark."
         },
         {
           "title": "Sample",
@@ -50,21 +50,21 @@
       "items": [
         {
           "title": "If a file is not read",
-          "body": "Check the extension is .srt or .vtt and that the first cue holds a real timecode. A file saved as RTF or plain text from a word processor carries invisible markup that breaks the timecode line; save it again as plain UTF-8 text and add it back. If a step still refuses a file, send the input and the message you saw through the [contact page](/contact/)."
+          "body": "Check the extension is .srt or .vtt and that the first cue holds a real timecode. A file saved as RTF from a word processor carries invisible markup that breaks the timecode line, so save it again as plain UTF-8 text. If a step still refuses a file, send the input and the message through the [contact page](/contact/)."
         },
         {
           "title": "If the lines land late",
-          "body": "Play one cue you recognise. When every line arrives a little after its match, apply a negative offset and check the same moment again. If only the middle of the film drifts, a single offset will not help, so treat that as a resync job before continuing."
+          "body": "Play one cue you recognise. When every line arrives a little after its match, apply a negative offset and check the same moment again. If only the middle of the film drifts, a single offset will not help and the file needs a resync."
         }
       ],
       "steps": [
         {
           "title": "Add the files",
-          "body": "Drop a video and one or two SRT/VTT files into the panel, or use the file picker and answer in the order offered. For a single file, the video and the subtitles are read straight from your device, with no byte sent to a server."
+          "body": "Drop a video and one or two SRT/VTT files into the panel, or use the file picker in the order offered. A single file is read straight from your device, with no byte sent to a server."
         },
         {
           "title": "Read the timestamps",
-          "body": "Dual Subtitles parses the start and end time of every cue. A SubRip cue is an index number, a `HH:MM:SS,mmm` timecode and its text, separated from the next by a blank line. A WebVTT cue uses a dot before the milliseconds, may carry an identifier, and starts from a WEBVTT header."
+          "body": "Dual Subtitles parses the start and end time of every cue. SubRip uses an index, a `HH:MM:SS,mmm` timecode and its text; WebVTT starts from a WEBVTT header and puts a dot before the milliseconds."
         },
         {
           "title": "Pair or translate",
@@ -72,7 +72,7 @@
         },
         {
           "title": "Check and export",
-          "body": "Play the video and watch both lines follow along. Click any line to move the playhead to its start, fix the wording, then export one bilingual SRT or VTT with the timestamps you kept."
+          "body": "Play the video and watch both lines follow along. Click any line to move the playhead to its start, fix the wording, then export one bilingual SRT or VTT."
         }
       ]
     },
@@ -83,11 +83,11 @@
       "items": [
         {
           "title": "Merge two subtitle files",
-          "body": "You already own the original and a translation as two separate files that may not begin at the same moment. The tool pairs each original cue with the cue that overlaps it longest and puts both lines inside that cue. This costs nothing."
+          "body": "You already own the original and a translation as two separate files that may not begin at the same moment. Each original cue is paired with the cue that overlaps it longest and both lines sit inside that cue. This costs nothing."
         },
         {
           "title": "Translate one subtitle file",
-          "body": "You hold only the original. Subtitle translation runs cue by cue and sets the second line beside the original. On-device translation is free and needs no account; a stronger cloud model is a paid feature, sold per file with no free cloud trial or credit."
+          "body": "You hold only the original. Translation runs cue by cue and sets the second line beside the original. On-device translation is free and needs no account; a stronger cloud model is a paid feature, sold per file with no free cloud trial or credit."
         },
         {
           "title": "Which to pick",
@@ -95,11 +95,11 @@
         },
         {
           "title": "Two files in the same language",
-          "body": "Merging two subtitle files that hold the same language still works and is useful for proofreading: the two versions of one line sit together, so a typo or a dropped word shows up at a glance. The language check is yours to make before you export."
+          "body": "Merging two subtitle files in the same language still works for proofreading: both versions of a line sit together, so a typo or a dropped word shows up at a glance."
         },
         {
           "title": "Which file to keep as the base",
-          "body": "The first file supplies the timestamps for the merged result, so load the subtitle that was timed against your copy of the video. If the second file was shifted, correct the whole file with one offset after pairing rather than before, and play two or three cues to confirm before exporting."
+          "body": "The first file supplies the timestamps for the merged result, so load the subtitle that was timed against your copy of the video. A shifted second file is easier to correct with one offset after pairing; play two or three cues to confirm before exporting."
         }
       ]
     },
@@ -114,11 +114,11 @@
         },
         {
           "title": "Apply one offset",
-          "body": "Move the whole file forward or back by one fixed amount. Every timestamp shifts together, and you never correct a single cue's time by hand. The offset applies to the export only; the two files on disk keep their original timing."
+          "body": "Move the whole file forward or back by one fixed amount. Every timestamp shifts together. The offset applies to the export only; the two files on disk keep their original timing."
         },
         {
           "title": "Read one line before you commit",
-          "body": "Take a cue you know the words for and find the moment it should appear. If it lands a second early, that is the amount to shift; apply it and play again before exporting. A whole file that turns up 2.5 seconds early needs an offset of -2.5 seconds, and every cue moves back by that amount."
+          "body": "Find a cue you know the words for and the moment it should appear. If it lands 2.5 seconds early, apply an offset of -2.5 seconds and play it again: every cue moves back by that amount."
         },
         {
           "title": "Check for drift",
@@ -141,31 +141,19 @@
         },
         {
           "title": "Longest overlap wins",
-          "body": "Every original cue is compared with the cues in the second file. The partner is the cue with the largest time in common, and both lines sit inside the original cue's timecode."
+          "body": "Every original cue is compared with the cues in the second file: the partner is the cue with the largest time in common, whatever its row number, and both lines sit inside the original cue's timecode. That keeps a pair together when numbering slips or the second file starts later."
         },
         {
-          "title": "Not by row number",
-          "body": "After an edit, numbering can slip by a cue or two. Matching by overlap keeps a pair together even when the two files are numbered differently or the second starts later."
+          "title": "When it cannot decide",
+          "body": "If two cues in the second file overlap an original cue by almost the same amount, the match goes to the longer of the two. The preview shows both lines so you can check or swap them by clicking."
         },
         {
           "title": "Split and shifted cues",
-          "body": "When two short lines fall inside one long line, each short line is matched to the cue it overlaps most. The original timestamps are kept, so the pairing can be checked in the preview before exporting."
+          "body": "When one long original line covers two short translated lines, the one with the longest overlap sits beside it and the other is flagged as unpaired, so nothing is silently dropped."
         },
         {
           "title": "Unmatched lines",
           "body": "A cue with no partner is marked, and both files stay visible so you can join it, hide it, or leave it out of the export."
-        },
-        {
-          "title": "When it cannot decide",
-          "body": "If two cues in the second file overlap an original cue by almost the same amount, the match goes to the longer of the two. If you disagree, the preview shows both lines so you can swap them by clicking."
-        },
-        {
-          "title": "Cues that start at the same instant",
-          "body": "Two cues that begin together but end at different moments still resolve to the larger overlap: the longer of the two wins the pair. Nothing is dropped, so a cue that misses out is flagged as unpaired rather than silently discarded."
-        },
-        {
-          "title": "Splitting a long original cue",
-          "body": "When one original line covers two short translated lines, Dual Subtitles puts the translation whose overlap is longest beside it and flags the other as unpaired; you decide whether the second one earns its own cue. Reading the list before export is the fastest way to catch a pairing that looks off."
         }
       ]
     },
@@ -176,7 +164,7 @@
       "items": [
         {
           "title": "Mixing the two formats",
-          "body": "A second file in the other format works: the tool reads both, pairs them, and writes the result in whichever of the two you export. The output format is your choice, independent of what went in, and the terms for keeping the file are on the [terms page](/terms/)."
+          "body": "A second file in the other format works: the tool reads both, pairs them, and writes the result in whichever of the two you export. The terms for keeping the file are on the [terms page](/terms/)."
         },
         {
           "title": "Two lines per cue",
@@ -192,11 +180,7 @@
         },
         {
           "title": "Download and name",
-          "body": "Dual Subtitles downloads the file from the browser with your input name plus a suffix, so the merged copy is easy to tell from the two originals."
-        },
-        {
-          "title": "A first file to check",
-          "body": "Open the export in your player once. If both lines show and the timing looks right, the file is ready to keep or to pass to a transcript editor."
+          "body": "The file downloads from the browser with your input name plus a suffix, so the merged copy is easy to tell from the two originals. Open it in your player once: if both lines show and the timing looks right, it is ready to keep."
         }
       ],
       "table": {
@@ -270,20 +254,16 @@
           "body": "Your video never leaves your device. It is there for the preview only; the tool does not encode, burn in or re-export the video."
         },
         {
-          "title": "No streaming captions",
-          "body": "Nothing here pulls subtitles out of a streaming site. It works on local files you supply and does not exchange them for platform content."
-        },
-        {
-          "title": "No transcription",
-          "body": "If a video has no subtitle file at all, the tool cannot make one from the audio. It starts from an SRT or VTT you add."
+          "title": "No transcription or streaming captions",
+          "body": "If a video has no subtitle file at all, the tool cannot make one from the audio, and nothing here pulls subtitles out of a streaming site. It starts from an SRT or VTT you add."
         },
         {
           "title": "Cloud translation is metered",
-          "body": "The stronger cloud model is sold on the paid plans and counted per subtitle file, up to 300 cues per file; there is no free cloud trial or credit."
+          "body": "The stronger cloud model is sold on the paid plans and counted per subtitle file, up to 300 cues per file; there is no free cloud trial or credit. Plan allowances are on the [pricing page](/pricing/)."
         },
         {
           "title": "Batch processing is a paid feature",
-          "body": "Free handles one subtitle file at a time. Processing a whole folder in one run, with one mode and language pair, is part of the paid plans listed on the pricing page."
+          "body": "Free handles one subtitle file at a time. Processing a whole folder in one run, with one mode and language pair, is part of the paid plans listed on the [pricing page](/pricing/)."
         },
         {
           "title": "On-device translation is plain",

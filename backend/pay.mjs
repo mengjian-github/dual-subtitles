@@ -23,24 +23,48 @@ async function orderDigest(provider, reference) {
 
 // ---- Signed-in buyer binding ------------------------------------------------
 // The platform auth kit stores sessions as shipsite_sessions(token_hash=sha256(token)).
-async function sessionAccountId(request, env) {
-  if (!env.DB) return "";
+async function sessionIdentity(request, env) {
+  if (!env.DB) return { id: "", email: "" };
   const token = cookieValue(request, "shipsite_session");
-  if (!token || !/^[A-Za-z0-9_-]{16,128}$/.test(token)) return "";
+  if (!token || !/^[A-Za-z0-9_-]{16,128}$/.test(token)) return { id: "", email: "" };
   try {
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
     const row = await env.DB.prepare(
       "SELECT user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ? LIMIT 1"
     ).bind(hash).first();
-    if (!row) return "";
+    if (!row) return { id: "", email: "" };
     const raw = row.expires_at;
     let exp = typeof raw === "number" ? raw : Date.parse(String(raw || ""));
     if (typeof raw === "number" && exp < 1e12) exp *= 1000;
-    if (!Number.isFinite(exp) || exp <= Date.now()) return "";
-    return String(row.user_sub || row.user_email || "");
+    if (!Number.isFinite(exp) || exp <= Date.now()) return { id: "", email: "" };
+    return {
+      id: String(row.user_sub || row.user_email || ""),
+      email: String(row.user_email || "").trim().toLowerCase(),
+    };
   } catch {
-    return "";
+    return { id: "", email: "" };
+  }
+}
+
+async function sessionAccountId(request, env) {
+  return (await sessionIdentity(request, env)).id;
+}
+
+// A guest purchase is kept on the checkout's customer email. Signing in with that
+// email (Google-verified) moves the plan onto the account.
+export async function claimEmailPlan(env, accountId, email) {
+  if (!env.DB || !accountId || !email) return 0;
+  try {
+    const moved = await env.DB.prepare(
+      "UPDATE subscriptions SET account_id = ?, updated_at_ms = ? WHERE lower(account_id) = ? AND account_id != ?"
+    )
+      .bind(accountId, Date.now(), email, accountId)
+      .run();
+    return Number(moved?.meta?.changes || 0);
+  } catch (err) {
+    console.error("claim_email_plan_failed", err && err.message);
+    return 0;
   }
 }
 
@@ -142,13 +166,16 @@ export async function handleCheckout(request, env) {
 export async function grantOrder(env, order, verified) {
   const now = Date.now();
   try {
+    const email = String(verified.email || order.email || "").trim().toLowerCase();
     const updated = await env.DB.prepare(
-      "UPDATE orders SET status = 'paid', provider_subscription_id = ?, provider_customer_id = ?, updated_at_ms = ? WHERE id = ? AND status != 'paid'"
+      "UPDATE orders SET status = 'paid', provider_subscription_id = ?, provider_customer_id = ?, email = COALESCE(email, ?), updated_at_ms = ? WHERE id = ? AND status != 'paid'"
     )
-      .bind(verified.subscriptionId || null, verified.customerId || null, now, order.id)
+      .bind(verified.subscriptionId || null, verified.customerId || null, email || null, now, order.id)
       .run();
     const granted = Number(updated?.meta?.changes || 0) > 0;
-    const ownerKey = order.account_id || verified.customerId || order.email || order.id;
+    // Guest purchases stay keyed on the checkout's customer email so the buyer can
+    // recover the plan by signing in with that email on any device.
+    const ownerKey = order.account_id || email || verified.customerId || order.id;
     await env.DB.prepare(
       "INSERT INTO subscriptions (account_id, tier, period, status, provider_subscription_id, provider_customer_id, updated_at_ms) VALUES (?, ?, ?, 'active', ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET tier = excluded.tier, period = excluded.period, status = 'active', provider_subscription_id = excluded.provider_subscription_id, provider_customer_id = excluded.provider_customer_id, updated_at_ms = excluded.updated_at_ms"
     )
@@ -199,7 +226,11 @@ export async function handleReturn(request, env) {
   const paid =
     s.payment_status === "paid" || s.payment_status === "no_payment_required" || s.status === "complete";
   if (order && paid && order.status !== "paid") {
-    await grantOrder(env, order, { subscriptionId: s.subscription || null, customerId: s.customer || null });
+    await grantOrder(env, order, {
+      subscriptionId: s.subscription || null,
+      customerId: s.customer || null,
+      email: s.customer_details?.email || s.customer_email || null,
+    });
   }
   const tier = order?.tier || meta.shipsite_tier_id || "";
   const target = tier ? `${origin}/?paid=1&plan=${encodeURIComponent(tier)}` : `${origin}/?paid=1`;
@@ -245,7 +276,11 @@ export async function handleWebhook(request, env) {
     if (event.type === "checkout.session.completed") {
       const order = await env.DB.prepare("SELECT * FROM orders WHERE provider_session_id = ?").bind(obj.id).first();
       if (order && order.status !== "paid") {
-        await grantOrder(env, order, { subscriptionId: obj.subscription || null, customerId: obj.customer || null });
+        await grantOrder(env, order, {
+          subscriptionId: obj.subscription || null,
+          customerId: obj.customer || null,
+          email: obj.customer_details?.email || obj.customer_email || null,
+        });
       }
     } else if (event.type === "charge.refunded" && (obj.metadata?.order_id || obj.metadata?.shipsite_order_id)) {
       const ref = obj.metadata.order_id || obj.metadata.shipsite_order_id;
@@ -292,8 +327,11 @@ export async function handlePortal(request, env) {
   let customerId = cookieValue(request, "ds_customer") || new URL(request.url).searchParams.get("customer") || "";
   if (!customerId && env.DB) {
     // Signed-in buyer: find the Stripe customer saved on their subscription row.
-    const accountId = await sessionAccountId(request, env);
+    // A guest plan kept on their verified email moves to the account first.
+    const identity = await sessionIdentity(request, env);
+    const accountId = identity.id;
     if (accountId) {
+      await claimEmailPlan(env, accountId, identity.email);
       try {
         const row = await env.DB.prepare(
           "SELECT provider_customer_id FROM subscriptions WHERE account_id = ? LIMIT 1"
@@ -324,4 +362,18 @@ export async function handlePortal(request, env) {
     );
   }
   return new Response(null, { status: 303, headers: { Location: portal.data.url, "Cache-Control": "no-store" } });
+}
+
+// Recover a guest purchase: sign in with the email used at checkout and the plan
+// kept on that email moves to the account.
+export async function handleRestore(request, env) {
+  const origin = siteOrigin(request, env);
+  const identity = await sessionIdentity(request, env);
+  if (!identity.id) {
+    const start = `${origin}/api/auth/google/start?returnTo=${encodeURIComponent("/api/pay/restore")}`;
+    return new Response(null, { status: 303, headers: { Location: start, "Cache-Control": "no-store" } });
+  }
+  const claimed = await claimEmailPlan(env, identity.id, identity.email);
+  const target = claimed ? "/pricing/?restored=1" : "/pricing/?restore=none";
+  return new Response(null, { status: 303, headers: { Location: origin + target, "Cache-Control": "no-store" } });
 }

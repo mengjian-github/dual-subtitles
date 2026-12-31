@@ -8,7 +8,7 @@ import {
   planPayload,
   handleStatus,
 } from "./core.mjs";
-import { handleCheckout, handleReturn, handleWebhook, handlePortal } from "./pay.mjs";
+import { handleCheckout, handleReturn, handleWebhook, handlePortal, handleRestore } from "./pay.mjs";
 import { handleCloudTranslate, authFallback } from "./translate.mjs";
 
 export async function handleSiteApi(request, env, ctx) {
@@ -49,6 +49,7 @@ export async function handleSiteApi(request, env, ctx) {
       return await handleWebhook(request, env);
     }
     if (path === "/api/pay/portal") return await handlePortal(request, env);
+    if (path === "/api/pay/restore") return await handleRestore(request, env);
     if (path === "/api/cloud-translate/samples") {
       if (method !== "GET") return json(405, { ok: false, error: "method_not_allowed" });
       return await handleCloudTranslate(request, env);

@@ -51,7 +51,6 @@ const PAID_PLANS: PaidPlan[] = [
       "80 cloud-translated subtitle files a month",
       "Up to 300 cues per file",
       "ASS export and batch processing",
-      "Same editor, preview and export as Free",
     ],
     featured: true,
   },
@@ -69,7 +68,6 @@ const PAID_PLANS: PaidPlan[] = [
     yearlyOffer: "studio-annual",
     features: [
       "250 cloud-translated subtitle files a month",
-      "Up to 300 cues per file",
       "ASS export and batch processing",
       "For a channel, course or season",
     ],
@@ -265,6 +263,24 @@ export function PricingPage({ route, content, config }: NativePageProps) {
             </div>
           );
         })}
+
+        <div className="ds-pricing-head">
+          <a className="ss-secondary" href="/api/pay/portal" data-shipsite-billing-portal>
+            Manage subscription
+          </a>
+          <p className="ds-plan-note">
+            Sign in with the email you paid with to open the billing portal and cancel the next charge.
+          </p>
+        </div>
+
+        <div className="ds-pricing-head">
+          <a className="ds-back" href="/api/pay/restore" data-shipsite-restore-purchase>
+            Restore a guest purchase
+          </a>
+          <p className="ds-plan-note">
+            Bought without an account? Sign in with the email you used at checkout and this moves that plan to your account.
+          </p>
+        </div>
 
         <div className="ds-pricing-head">
           <a className="ds-back" href="/#tool">

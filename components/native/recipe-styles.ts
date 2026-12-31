@@ -133,13 +133,14 @@ main p a,main li a,main dd a,main td a{text-decoration:underline;text-underline-
 .ds-drop label,.ds-drop .ds-drop-label{font-family:var(--font-heading);font-weight:600;font-size:15px;color:var(--text)}
 .ds-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .ds-drop-hint{font-size:14px;color:var(--text-dim);line-height:1.45}
-.ds-choose{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:var(--radius-ctl);background:var(--text);color:var(--on-accent);font-weight:700;font-family:var(--font-heading);cursor:pointer;align-self:flex-start;border:2px solid var(--text)}
-.ds-choose:hover{background:#FFE4C4;border-color:#FFE4C4}
+.ds-choose{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:var(--radius-ctl);background:transparent;color:var(--text);font-weight:700;font-family:var(--font-heading);cursor:pointer;align-self:flex-start;border:2px solid var(--text)}
+.ds-choose:hover{background:var(--text);color:var(--on-accent);border-color:var(--text)}
 .ds-drop.has-file{border-style:solid;border-color:var(--line)}
 .ds-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
 .ds-file-name{font-weight:600;overflow-wrap:anywhere;max-width:100%;color:var(--text)}
 .ds-file-meta{color:var(--text-dim);font-size:14px}
 .ds-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ds-sample-row{margin-top:10px;display:flex}
 .ds-run{flex:1 1 100%;min-height:54px;font-size:18px}
 .ds-link{border:0;background:none;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;min-height:44px;padding:0 4px}
 .ds-link:hover{color:var(--accent)}

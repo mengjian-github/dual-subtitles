@@ -83,7 +83,7 @@ a{color:var(--text)}
 }
 
 /* Chrome */
-.ds-header{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:16px 0 8px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.ds-header{width:min(1200px,calc(100% - 2 * var(--ss-gutter)));margin:0 auto;padding:16px 0 8px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .ds-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-heading);font-weight:600;font-size:19px;line-height:1.2;max-width:min(260px,60vw)}
 .ds-brand img{width:34px;height:34px;display:block;border-radius:8px;flex:none}
 .ds-brand span{overflow-wrap:anywhere}
@@ -92,7 +92,7 @@ a{color:var(--text)}
 .ds-nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
 .ds-nav a[aria-current="page"]{color:var(--accent);opacity:1}
 .ds-header-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.ds-footer{width:min(1160px,calc(100% - 40px));margin:56px auto 0;padding:32px 0 40px;color:var(--text-dim)}
+.ds-footer{width:min(1200px,calc(100% - 2 * var(--ss-gutter)));margin:56px auto 0;padding:32px 0 40px;color:var(--text-dim)}
 .ds-footer-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .ds-footer h2{font-size:15px;margin:0 0 10px;color:var(--text)}
 .ds-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -102,7 +102,7 @@ a{color:var(--text)}
 .ds-footer-note a{min-height:0;text-decoration:underline}
 
 /* Home layout */
-.ds-wrap{width:min(1160px,calc(100% - 40px));margin:0 auto}
+.ds-wrap{width:100%;max-width:none;margin:0}
 .ds-tool-hero{padding:20px 0 0}
 .ds-tool-title{font-size:clamp(26px,3vw,36px);line-height:1.15;margin:0 0 16px}
 .ds-tool-lede{font-size:17px;color:var(--text-dim);max-width:68ch;margin:16px 0 0}
@@ -192,7 +192,7 @@ main p a,main li a,main dd a,main td a{text-decoration:underline;text-underline-
 
 /* Sections below the tool */
 .ds-main{display:block}
-.ds-section{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:36px 0 0}
+.ds-section{width:100%;max-width:none;margin:0;padding:36px 0 0}
 .ds-wrap > .ds-section,.ds-home-body .ds-section,.ds-compare > .ds-section,.ds-compare .ds-pricing-head{width:auto;max-width:none;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 .ds-section h2{font-size:clamp(22px,2.4vw,28px);line-height:1.25;margin:0 0 14px}
 .ds-section h3{font-size:18px;margin:0 0 6px}
@@ -231,7 +231,7 @@ main p a,main li a,main dd a,main td a{text-decoration:underline;text-underline-
 .ds-checked{font-size:14px;color:var(--text-dim);margin-top:8px}
 
 /* Legal pages */
-.ds-legal{width:min(820px,calc(100% - 40px));margin:0 auto;padding:20px 0 0}
+.ds-legal{width:min(820px,100%);margin:0 auto;padding:20px 0 0}
 .ds-legal h1{font-size:clamp(28px,3.4vw,38px);line-height:1.15;margin:0 0 12px}
 .ds-legal .ds-lede{font-size:18px;color:var(--text-dim);max-width:68ch;margin:0 0 28px}
 .ds-legal section{padding:18px 0 0;border-top:1px solid var(--line-soft);margin-top:22px}
@@ -246,14 +246,14 @@ main p a,main li a,main dd a,main td a{text-decoration:underline;text-underline-
 .ds-back{display:inline-flex;min-height:44px;align-items:center;margin-top:26px;color:var(--accent)}
 
 /* Pricing */
-.ds-pricing-head{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:14px 0 0}
+.ds-pricing-head{width:100%;max-width:none;margin:0;padding:14px 0 0}
 .ds-pricing-head h1{font-size:clamp(28px,3.4vw,38px);margin:0 0 10px;line-height:1.15}
 .ds-pricing-head p{max-width:68ch;color:var(--text-dim);margin:0}
 .ds-toggle{display:inline-flex;gap:4px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px;margin:20px 0 0}
 .ds-toggle button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:transparent;color:var(--text);font-weight:600;font-family:var(--font-heading);cursor:pointer;font-size:15px}
 .ds-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .ds-toggle button[aria-pressed="false"]:hover{background:var(--surface-2)}
-.ds-plans{width:min(1160px,calc(100% - 40px));margin:20px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.ds-plans{width:100%;max-width:none;margin:20px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
 .ds-plan{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:12px}
 .ds-plan[data-recommended="true"]{border-color:var(--accent)}
 .ds-plan h2{font-size:20px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -268,10 +268,10 @@ main p a,main li a,main dd a,main td a{text-decoration:underline;text-underline-
 .ds-plan-cta{margin-top:auto;display:grid;gap:8px}
 .ds-plan-cta a.ss-primary,.ds-plan-cta button.ss-primary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%;box-sizing:border-box}
 .ds-plan-note{font-size:14px;color:var(--text-dim);margin:0}
-.ds-compare{width:min(1160px,calc(100% - 40px));margin:32px auto 0}
+.ds-compare{width:100%;max-width:none;margin:32px 0 0}
 
 /* Contact */
-.ds-contact{width:min(760px,calc(100% - 40px));margin:0 auto;padding:14px 0 0}
+.ds-contact{width:min(760px,100%);margin:0 auto;padding:14px 0 0}
 .ds-contact h1{font-size:clamp(28px,3.4vw,38px);margin:0 0 10px;line-height:1.15}
 .ds-contact .ds-lede{color:var(--text-dim);max-width:66ch;margin:0 0 20px}
 .ds-contact-card{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:22px}
@@ -296,7 +296,7 @@ main p a,main li a,main dd a,main td a{text-decoration:underline;text-underline-
   .ds-cards{grid-template-columns:1fr}
   .ds-footer-cols{grid-template-columns:1fr}
   .ds-bench{padding:14px}
-  .ds-hero,.ds-section,.ds-footer,.ds-header,.ds-plans,.ds-compare,.ds-legal,.ds-contact,.ds-pricing-head,.ds-wrap{width:calc(100% - 28px)}
+  .ds-hero{width:min(1200px,calc(100% - 2 * var(--ss-gutter)));margin-inline:auto}
   .ds-downloads .ss-primary,.ds-downloads .ss-secondary{flex:1 1 100%}
 }
 /* Plan period sets: one Free card shared, both paid sets in the HTML */

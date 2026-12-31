@@ -106,7 +106,6 @@ export async function handleCheckout(request, env) {
     client_reference_id: orderId,
     metadata: meta,
     subscription_data: { metadata: meta },
-    payment_intent_data: { metadata: meta },
     line_items: [{
       quantity: 1,
       price_data: {

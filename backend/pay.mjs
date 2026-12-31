@@ -132,9 +132,60 @@ export async function handleCheckout(request, env) {
     }
     params.discounts = [{ coupon: couponId }];
   }
-  const session = await stripe(pay.secret, "POST", "checkout/sessions", params);
+  let session = await stripe(pay.secret, "POST", "checkout/sessions", params);
   if (!session.ok || !session.data?.id || !session.data?.url) {
-    console.error("checkout_create_failed", session.status, session.data?.error?.message);
+    const stripeError = session.data?.error || {};
+    console.error(
+      "checkout_create_failed",
+      session.status,
+      stripeError.code || "",
+      stripeError.param || "",
+      stripeError.message || ""
+    );
+    // An intro buyer must never be silently charged full price for an
+    // advertised $2 offer, so the one retry keeps the discount: for the intro
+    // plan, a coupon/discount rejection gets one fresh coupon (same terms, new
+    // id) and one more attempt. If the coupon error persists the 502 page is
+    // returned; there is no fall back to the full price.
+    const failureText = `${stripeError.code || ""} ${stripeError.param || ""} ${stripeError.message || ""}`.toLowerCase();
+    if (params.discounts && /(coupon|discount|promotion)/.test(failureText)) {
+      const retryCouponId = `ds-pro-intro-${pay.mode}-${Date.now().toString(36)}`;
+      const freshCoupon = await stripe(pay.secret, "POST", "coupons", {
+        id: retryCouponId,
+        amount_off: 700,
+        currency: "usd",
+        duration: "once",
+        name: "Pro first month $2",
+        metadata: { shipsite_project_id: env.SHIPSITE_PROJECT_ID || "", shipsite_tier_id: "pro-intro" },
+      });
+      if (freshCoupon.ok) {
+        session = await stripe(pay.secret, "POST", "checkout/sessions", {
+          ...params,
+          discounts: [{ coupon: retryCouponId }],
+        });
+        if (!session.ok) {
+          const retryError = session.data?.error || {};
+          console.error(
+            "checkout_create_retry_failed",
+            session.status,
+            retryError.code || "",
+            retryError.param || "",
+            retryError.message || ""
+          );
+        }
+      } else {
+        const couponError = freshCoupon.data?.error || {};
+        console.error(
+          "checkout_coupon_retry_failed",
+          freshCoupon.status,
+          couponError.code || "",
+          couponError.param || "",
+          couponError.message || ""
+        );
+      }
+    }
+  }
+  if (!session.ok || !session.data?.id || !session.data?.url) {
     return htmlPage(
       502,
       "Checkout could not start",
